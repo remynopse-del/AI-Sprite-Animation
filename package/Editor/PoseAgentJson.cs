@@ -178,9 +178,12 @@ namespace AISpriteAnimation
 
         private static Vector2 ReadVectorValue(object value, string key)
         {
-            if (!(value is List<object> a) || a.Count != 2)
-                throw new FormatException("Point must be a two-number array: " + key);
-            return new Vector2((float)Number(a[0], key + "[0]"), (float)Number(a[1], key + "[1]"));
+            if (value is List<object> a && a.Count == 2)
+                return new Vector2((float)Number(a[0], key + "[0]"), (float)Number(a[1], key + "[1]"));
+            if (value is Dictionary<string, object> point
+                && point.TryGetValue("x", out object x) && point.TryGetValue("y", out object y))
+                return new Vector2((float)Number(x, key + ".x"), (float)Number(y, key + ".y"));
+            throw new FormatException("Point must be a two-number array or an {x,y} object: " + key);
         }
     }
 }
