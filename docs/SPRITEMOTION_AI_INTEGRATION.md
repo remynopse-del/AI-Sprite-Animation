@@ -101,6 +101,10 @@ For a flattened single sprite, moving whole-image transforms can create a simple
 
 ## Android and deployment
 
+### Browser companion prototype
+
+A dependency-free prototype now lives in `web-companion/`. It loads a sprite locally in a mobile browser, previews simple whole-image idle/walk/run/jump/attack motion, and exports a transparent horizontal PNG sprite sheet. It has no backend, analytics, remote scripts, or model dependency. This is a usability foothold, not articulated animation: it does not segment limbs, create hidden pixels, or replace the Unity rig editor. A GitHub Actions smoke check validates the UI contract and JavaScript syntax; its first run is pending.
+
 The user-facing experience should be browser-first and responsive. The current Sprite Pose Agent prototype can be opened in a modern browser for pose planning, but its local ComfyUI path is documented for Windows. The AI-Sprite-Animation Unity editor package is documented/tested on Windows 11 with Unity 6000.6; it is not an Android app.
 
 Therefore:
