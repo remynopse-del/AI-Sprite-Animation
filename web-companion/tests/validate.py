@@ -34,4 +34,20 @@ for name, source in [("page script", scripts[0]), ("service worker", (root / "sw
     if check.returncode:
         sys.stderr.write(f"{name} syntax check failed:\\n{check.stderr}")
         raise SystemExit(check.returncode)
-print("PASS: local image handling, PNG export, PWA manifest, service worker, and JavaScript syntax")
+native_plugin = root.parent / "native/android/src/main/java/ai/spritemotion/app/OpenBonePlugin.java"
+if not native_plugin.is_file():
+    raise SystemExit("Native OpenBone Capacitor plugin source is missing")
+native_source = native_plugin.read_text(encoding="utf-8")
+native_required = [
+    '@CapacitorPlugin(name = "OpenBone")', 'pickDocument', 'openDocument',
+    'setInput', 'fire', 'play', 'pause', 'resume', 'close',
+    'getCanonicalFile', 'MAX_DOCUMENT_BYTES', 'MAX_IMAGE_PIXELS',
+    'notifyListeners("openBoneEvent"'
+]
+native_missing = [item for item in native_required if item not in native_source]
+if native_missing:
+    raise SystemExit("Missing native bridge safety/API features: " + ", ".join(native_missing))
+package = json.loads((root.parent / "package.json").read_text(encoding="utf-8"))
+if "build:web" not in package.get("scripts", {}) or "esbuild" not in package.get("devDependencies", {}):
+    raise SystemExit("Capacitor bridge bundling script/dependency is missing")
+print("PASS: browser companion, PWA shell, OpenBone bridge contract and JavaScript syntax")
