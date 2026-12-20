@@ -10,7 +10,7 @@ required = [
     'id="file"', 'id="preview"', 'id="motion"', 'id="frames"',
     'id="fps"', 'id="strength"', 'id="play"', 'id="export"',
     "URL.createObjectURL", "imageSmoothingEnabled=false",
-    "toBlob", "spritemotion-", 'rel="manifest"',
+    "toBlob", "spritemotion-", "crypto.subtle.digest", "SHA-256", "spritemotion.export", "schema_version", "frame_duration_ms", "generated_pixels", "64000000", 'rel="manifest"',
     'navigator.serviceWorker.register("./sw.js")'
 ]
 missing = [item for item in required if item not in html]
