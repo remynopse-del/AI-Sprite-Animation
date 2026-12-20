@@ -5,6 +5,15 @@ This is a dependency-free, static browser prototype for phones and desktop brows
 ## Run it
 Open `index.html` in a modern browser, or publish this folder with GitHub Pages. It requires no build step, account, API key, server, or model download.
 
+## Install on Android
+
+1. Publish the `web-companion/` folder on an HTTPS static host (GitHub Pages is suitable).
+2. Open the published page in Chrome on Android.
+3. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
+4. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
+
+The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only.
+
 ## Current capabilities
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
