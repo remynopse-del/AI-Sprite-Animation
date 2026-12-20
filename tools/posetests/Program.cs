@@ -139,7 +139,7 @@ Console.WriteLine("== Sprite Pose Agent JSON adapter");
         && Math.Abs(resampled[0].hop - imported.poses[0].hop) < 0.001f,
         "pose intensity does not scale root travel or hop");
     bool rejectsBadSchema = false;
-    try { PoseAgentJson.Import(poseAgentJson.Replace("\\"schemaVersion\\":\\"0.1\\"", "\\"schemaVersion\\":\\"9.9\\""), rig); }
+    try { PoseAgentJson.Import(poseAgentJson.Replace("0.1", "9.9"), rig); }
     catch (FormatException) { rejectsBadSchema = true; }
     Check(rejectsBadSchema, "unsupported Sprite Pose Agent schema is rejected clearly");
 }
