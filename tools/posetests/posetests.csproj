@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Compiles the pure-math pose layers of the package against UnityEngine.CoreModule and tests them without opening Unity. -->
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
+  <PropertyGroup>
+    <UnityEngineCoreModulePath Condition="'$(UnityEngineCoreModulePath)' == ''">C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll</UnityEngineCoreModulePath>
+  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(UnityEngineCoreModulePath)</HintPath></Reference>
     <Compile Include="..\..\package\Editor\RigDefinition.cs" />
     <Compile Include="..\..\package\Editor\RigAutoBuilder.cs" />
     <Compile Include="..\..\package\Editor\RigAnimator.cs" />
@@ -19,6 +22,7 @@
     <Compile Include="..\..\package\Editor\PoseSmoother.cs" />
     <Compile Include="..\..\package\Editor\PoseCleanup.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseKeypoints.cs" />
+    <Compile Include="..\..\package\Editor\PoseAgentJson.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseMapper.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseTracking.cs" />
     <Compile Include="..\..\package\Editor\MotionCycleExtractor.cs" />

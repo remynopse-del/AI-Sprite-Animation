@@ -113,6 +113,37 @@ foreach (string kind in new[] { "idle", "walk", "run", "attack" })
     Check(parsed.Count == 1 && Vector2.Distance(parsed[0].point[9], f.point[9]) < 0.01f, "OpenPose JSON (normalised) parses back to pixel coordinates");
 }
 
+// ---------------------------------------------------------------- 1b. Sprite Pose Agent export adapter
+Console.WriteLine("== Sprite Pose Agent JSON adapter");
+{
+    string poseAgentJson = @"{""schemaVersion"":""0.1"",""animation"":""walk"",""frameCount"":2,""fps"":10,""canvas"":{""width"":320,""height"":320},""baseline"":284,""pivot"":{""x"":160,""y"":284},""frames"":[
+      {""index"":0,""head"":[160,70],""neck"":[160,99],""hip"":[160,178],""lElbow"":[126,136],""lHand"":[109,176],""rElbow"":[195,139],""rHand"":[211,174],""lKnee"":[126,228],""lFoot"":[100,284],""rKnee"":[193,230],""rFoot"":[218,284]},
+      {""index"":1,""head"":[158,75],""neck"":[158,104],""hip"":[160,184],""lElbow"":[130,145],""lHand"":[117,181],""rElbow"":[190,144],""rHand"":[202,177],""lKnee"":[137,230],""lFoot"":[114,284],""rKnee"":[190,239],""rFoot"":[202,284]}
+    ]}";
+    var imported = PoseAgentJson.Import(poseAgentJson, rig);
+    bool finite = imported.poses.Length == 2;
+    foreach (var pose in imported.poses)
+    {
+        finite &= !float.IsNaN(pose.root.x) && !float.IsInfinity(pose.root.x)
+            && !float.IsNaN(pose.root.y) && !float.IsInfinity(pose.root.y)
+            && !float.IsNaN(pose.hop) && !float.IsInfinity(pose.hop);
+        foreach (float angle in pose.angle) finite &= !float.IsNaN(angle) && !float.IsInfinity(angle);
+    }
+    Check(imported.animation == "walk" && imported.frameCount == 2 && Math.Abs(imported.fps - 10f) < 0.001f,
+        "Pose Agent schema 0.1 metadata and frame count import");
+    Check(finite, "Pose Agent keypoints map to finite rig poses");
+    var resampled = imported.GetPoses("walk", 8, 8, 0.75f);
+    Check(resampled.Length == 8 && Math.Abs(resampled[0].angle[(int)RigPart.Body]) <= Math.Abs(imported.poses[0].angle[(int)RigPart.Body]) + 0.001f,
+        "imported sequence implements IRigPoseProvider and applies intensity");
+    Check(Vector2.Distance(resampled[0].root, imported.poses[0].root) < 0.001f
+        && Math.Abs(resampled[0].hop - imported.poses[0].hop) < 0.001f,
+        "pose intensity does not scale root travel or hop");
+    bool rejectsBadSchema = false;
+    try { PoseAgentJson.Import(poseAgentJson.Replace("0.1", "9.9"), rig); }
+    catch (FormatException) { rejectsBadSchema = true; }
+    Check(rejectsBadSchema, "unsupported Sprite Pose Agent schema is rejected clearly");
+}
+
 // ---------------------------------------------------------------- 2. validation and repair
 Console.WriteLine("== Validation / repair");
 {

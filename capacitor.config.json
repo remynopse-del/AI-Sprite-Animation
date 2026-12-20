@@ -1,0 +1,8 @@
+{
+  "appId": "ai.spritemotion.app",
+  "appName": "SpriteMotion AI",
+  "webDir": "web-companion",
+  "server": {
+    "androidScheme": "https"
+  }
+}

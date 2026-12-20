@@ -15,6 +15,11 @@ AI Redraw:      sprite -> ComfyUI (AnimateDiff + IPAdapter + OpenPose ControlNet
 
 No cloud service, no account, no models in this repository: the default method needs nothing but Unity, and the optional AI methods run on your own GPU through a local ComfyUI.
 
+
+## SpriteMotion AI browser companion
+
+A lightweight Android-friendly PWA prototype is available in [`web-companion/`](web-companion/README.md). It supports local sprite preview and transparent PNG sheet export. It is deliberately separate from the Unity rig and does not yet provide articulated limb editing. Research and fork-integration decisions are recorded in [`docs/RESEARCH_AND_INTEGRATION_DECISION.md`](docs/RESEARCH_AND_INTEGRATION_DECISION.md).
+
 ## Contents
 
 [Prerequisites](#prerequisites) - [Installation](#installation) - [Quick start](#quick-start) - [The three methods](#the-three-methods) - [Rig method](#rig-method-default) -
