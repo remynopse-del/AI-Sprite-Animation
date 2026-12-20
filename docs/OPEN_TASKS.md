@@ -4,8 +4,9 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P0 — Android build and delivery
 
-- [ ] Complete the GitHub Actions Android debug build with OpenBone 0.4.21.
-- [ ] Confirm artifact `spritemotion-android-debug` exists and can be downloaded.
+- [x] Complete the GitHub Actions Android debug build with OpenBone 0.4.21 (run 50660080173 passed).
+- [x] Confirm artifact `spritemotion-android-debug` exists and can be downloaded (artifact 17378869220; expires 3 January 2027).
+- [ ] Install the APK on a physical Android phone and record launch/import/export behavior.
 - [ ] Install on a physical Android 13 device and record launch/import/export behavior.
 - [ ] Add build badge or concise CI status link after a stable green build.
 
