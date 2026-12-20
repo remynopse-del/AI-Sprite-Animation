@@ -22,11 +22,11 @@ The PWA does not install Unity Editor or add limb rigging. It is the lightweight
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
-- Export a transparent horizontal PNG sprite sheet.
+- Export a transparent horizontal PNG sprite sheet plus a versioned `.spritemotion.json` metadata sidecar.\n- Calculate and display the imported source file's SHA-256 digest.\n- Record source dimensions, frame timing, pivot, resampling and per-frame transforms in export metadata.\n- Reject exports above a 64-megapixel safety budget.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
-This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
+The export sidecar records the source digest and explicitly labels this as whole-image translation only; it does not claim articulated rigging or generated-pixel reconstruction. This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
 
 ## Next integration milestones
 1. Add a shared rig/pose JSON schema and validate exports against the Unity importer.
