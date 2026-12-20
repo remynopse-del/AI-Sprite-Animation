@@ -37,6 +37,23 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Add OpenBone Android runtime
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if not p.exists():
+              raise SystemExit("Expected Capacitor Groovy app build.gradle was not generated")
+          source = p.read_text()
+          marker = "dependencies {"
+          if marker not in source:
+              raise SystemExit("Could not locate app dependencies block")
+          dependency = "    implementation 'io.openbone:openbone-android:0.4.21'\\n"
+          if "io.openbone:openbone-android:0.4.21" not in source:
+              source = source.replace(marker, marker + "\\n" + dependency, 1)
+          p.write_text(source)
+          print("OpenBone Android runtime dependency added")
+          PY
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
