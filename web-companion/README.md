@@ -22,7 +22,8 @@ The native Android OpenBone bridge accepts documents already stored under the ap
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
-- Export a transparent horizontal PNG sprite sheet.\n- Export animated GIFs with frame timing, loop intent, transparency and a metadata sidecar.\n- In the Android app, select a self-contained `.obone` or `.obonb` file and open it in the native OpenBone player.
+- Export a transparent horizontal PNG sprite sheet.
+- Export animated GIFs with frame timing, loop intent, transparency and a metadata sidecar.\n- In the Android app, select a self-contained `.obone` or `.obonb` file and open it in the native OpenBone player.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
