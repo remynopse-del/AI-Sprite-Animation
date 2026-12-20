@@ -41,7 +41,7 @@ native_source = native_plugin.read_text(encoding="utf-8")
 native_required = [
     '@CapacitorPlugin(name = "OpenBone")', 'pickDocument', 'openDocument',
     'setInput', 'fire', 'play', 'pause', 'resume', 'close',
-    'getCanonicalFile', 'MAX_DOCUMENT_BYTES', 'MAX_IMAGE_PIXELS',
+    'getCanonicalFile', 'MAX_DOCUMENT_BYTES', 'MAX_IMAGE_PIXELS', 'extractProjectZip', 'MAX_ARCHIVE_BYTES', 'MAX_PROJECT_BYTES', 'MAX_ARCHIVE_ENTRIES',
     'notifyListeners("openBoneEvent"'
 ]
 native_missing = [item for item in native_required if item not in native_source]
