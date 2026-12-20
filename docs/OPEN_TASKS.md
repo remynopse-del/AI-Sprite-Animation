@@ -21,9 +21,9 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 ## P2 — Manual rig editor
 
 - [ ] Add touch canvas pan/zoom and selection.
-- [ ] Add brush/eraser and polygon mask authoring for body parts.
-- [ ] Add joint and pivot handles with undo/redo.
-- [ ] Save/reopen a versioned project and preserve original source hash.
+- [x] Add touch polygon mask authoring and pivot placement with undo for recent edits (PR #7; pending CI/device validation).
+- [ ] Add brush/eraser mask refinement and joint/parent hierarchy editing.
+- [x] Export versioned rig-project JSON with source hash, dimensions, polygon masks and pivot (PR #7; persistence/reopen still outstanding).
 - [ ] Keep Strict Preservation rigid-part-only by default.
 
 ## P3 — Animation authoring
@@ -36,9 +36,9 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 ## P4 — Export
 
 - [ ] Export transparent PNG frame sequences.
-- [ ] Export horizontal/vertical sprite sheets.
-- [x] Add animated GIF export with timing, loop intent, transparency and a metadata sidecar (PR #7; pending CI/device validation; GIF palette is lossy).
-- [ ] Export versioned metadata JSON for PNG sequences/sprite sheets including frame dimensions, pivot, FPS and source hash.
+- [x] Export horizontal PNG sprite sheets with source-hashed metadata sidecar (PR #7; pending CI/device validation).
+- [x] Add animated GIF export with timing, loop intent, transparency and metadata sidecar (PR #7; pending CI/device validation; GIF palette is lossy).
+- [ ] Add vertical sprite-sheet layout and verify PNG/GIF timing and alpha in independent applications.
 - [ ] Test alpha, timing, large images and memory limits.
 
 ## P5 — Optional AI assistance
