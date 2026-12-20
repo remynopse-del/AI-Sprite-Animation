@@ -25,6 +25,10 @@ namespace AISpriteAnimation
                 && agent.TryGetValue("schemaVersion", out object schemaValue)
                 && schemaValue is string schema && schema == "0.1"
                 && agent.ContainsKey("frames") && !agent.ContainsKey("people");
+            bool hasSchemaVersion = root is Dictionary<string, object> versioned && versioned.ContainsKey("schemaVersion");
+            if (hasSchemaVersion && !isSpritePoseAgentJson)
+                throw new FormatException("Unsupported Sprite Pose Agent JSON schema version. This importer supports schema 0.1.");
+
             bool isPoseJson = root is Dictionary<string, object> d && d.ContainsKey("frames") && !d.ContainsKey("people");
 
             var asset = AIPoseAsset.NewTransient(source, preset.name);
