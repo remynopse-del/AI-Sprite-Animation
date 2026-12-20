@@ -18,8 +18,11 @@ import com.openbone.android.OpenBoneView;
 import com.openbone.android.SoundSource;
 import com.openbone.runtime.FiredEvent;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
