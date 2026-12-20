@@ -37,8 +37,8 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 - [ ] Export transparent PNG frame sequences.
 - [ ] Export horizontal/vertical sprite sheets.
-- [ ] Export animated GIF with timing and loop controls.
-- [ ] Export versioned metadata JSON including frame dimensions, pivot, FPS and source hash.
+- [x] Add animated GIF export with timing, loop intent, transparency and a metadata sidecar (PR #7; pending CI/device validation; GIF palette is lossy).
+- [ ] Export versioned metadata JSON for PNG sequences/sprite sheets including frame dimensions, pivot, FPS and source hash.
 - [ ] Test alpha, timing, large images and memory limits.
 
 ## P5 — Optional AI assistance
