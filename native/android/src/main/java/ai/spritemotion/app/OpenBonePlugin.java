@@ -175,9 +175,6 @@ public class OpenBonePlugin extends Plugin {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
-            "application/json", "application/octet-stream", "application/x-openbone"
-        });
         startActivityForResult(call, intent, "handleDocumentPicked");
     }
 
