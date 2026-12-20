@@ -1,0 +1,1 @@
+# Intentionally empty: let RigAutoBuilder infer joints and part masks from player_front_48.raw.
