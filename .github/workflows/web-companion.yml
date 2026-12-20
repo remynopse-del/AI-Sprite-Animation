@@ -29,6 +29,7 @@ jobs:
         run: |
           npm install
           npm run build:web
+          npm run test:gif
       - name: Validate browser prototype structure and script syntax
         run: python web-companion/tests/validate.py
       - name: Validate Android packaging configuration
