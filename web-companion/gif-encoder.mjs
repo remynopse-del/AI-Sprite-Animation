@@ -1,4 +1,5 @@
-import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+import gifenc from 'gifenc';
+const { GIFEncoder, quantize, applyPalette } = gifenc;
 
 export function encodeGif(rgbaFrames, width, height, options = {}) {
   const frameBytes = width * height * 4;
