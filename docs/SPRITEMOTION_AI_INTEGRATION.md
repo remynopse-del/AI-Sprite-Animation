@@ -133,7 +133,8 @@ Therefore:
 - [x] Add `PoseAgentJson.Import` to convert the exported keypoints to the existing OpenPose mapper and `RigPose` data.
 - [x] Add a two-frame adapter fixture to the pure-math test harness.
 - [ ] Run the Unity-backed test harness on a machine with the documented Unity 6000.6.0f1 installation.
-- [ ] Add a clickable in-editor import UI and preview/approve/reject workflow.
+- [x] Add a Unity Editor import window for JSON TextAssets or downloaded JSON files; it creates a motion-only AIPoseAsset, runs the existing validation/constraint pipeline, prompts before replacement, and can open the existing rig preview.
+- [ ] Verify the importer in Unity 6000.6 with a real sprite and visually approve/reject the generated sequence.
 - [ ] Add direct browser-to-Unity transfer after a secure service boundary exists.
 
 ### M3 — Optional smoothing and expanded rigs
