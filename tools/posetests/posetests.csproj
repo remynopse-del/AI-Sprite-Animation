@@ -19,6 +19,7 @@
     <Compile Include="..\..\package\Editor\PoseSmoother.cs" />
     <Compile Include="..\..\package\Editor\PoseCleanup.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseKeypoints.cs" />
+    <Compile Include="..\..\package\Editor\PoseAgentJson.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseMapper.cs" />
     <Compile Include="..\..\package\Editor\OpenPoseTracking.cs" />
     <Compile Include="..\..\package\Editor\MotionCycleExtractor.cs" />
