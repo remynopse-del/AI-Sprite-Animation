@@ -21,12 +21,28 @@ namespace AISpriteAnimation
         {
             string text = File.ReadAllText(path);
             object root = MiniJson.Parse(text);
+            bool isSpritePoseAgentJson = root is Dictionary<string, object> agent
+                && agent.TryGetValue("schemaVersion", out object schemaValue)
+                && schemaValue is string schema && schema == "0.1"
+                && agent.ContainsKey("frames") && !agent.ContainsKey("people");
             bool isPoseJson = root is Dictionary<string, object> d && d.ContainsKey("frames") && !d.ContainsKey("people");
 
             var asset = AIPoseAsset.NewTransient(source, preset.name);
             asset.loop = preset.loop;
             asset.fps = fps;
-            if (isPoseJson)
+            if (isSpritePoseAgentJson)
+            {
+                bool facingLeft = settings.facing == SpriteFacing.Left;
+                PoseAgentJson.Sequence sequence = PoseAgentJson.Import(text, rigAsset.definition, facingLeft);
+                asset.animation = sequence.animation;
+                asset.fps = Mathf.Clamp(Mathf.RoundToInt(sequence.fps), 1, 60);
+                asset.SetSource(sequence.poses);
+                asset.backend = "Sprite Pose Agent JSON import (PoseAgentJson + OpenPoseMapper)";
+                asset.notes = "Imported schema 0.1 pose keypoints. Canvas " + sequence.canvasWidth + "x" + sequence.canvasHeight
+                    + ", baseline " + sequence.baseline.ToString("0.##") + ", pivot " + sequence.pivot
+                    + ". Source pixels were not imported or modified.";
+            }
+            else if (isPoseJson)
             {
                 asset.sourceFrames = AIPoseAsset.ParseJson(text, out _, out int jsonFps, out bool jsonLoop);
                 asset.fps = jsonFps; asset.loop = jsonLoop;
@@ -57,7 +73,10 @@ namespace AISpriteAnimation
             asset.notes = (asset.notes ?? "") + " Imported from " + Path.GetFileName(path) + ".";
             asset.motionSource = "Imported";
             asset.isAiMotion = false;   // the origin of imported data is unknown to the package
-            asset.BuildFinal(rigAsset.definition, settings.poseCleanup, ProceduralRigPoses.Instance.GetPoses(preset.poseKind, asset.sourceFrames.Count, asset.sourceFrames.Count, preset.rigIntensity));   // throws PoseRejectedException: nothing has been written yet
+            string poseKind = isSpritePoseAgentJson ? asset.animation : preset.poseKind;
+            asset.BuildFinal(rigAsset.definition, settings.poseCleanup,
+                ProceduralRigPoses.Instance.GetPoses(poseKind, asset.sourceFrames.Count, asset.sourceFrames.Count,
+                    isSpritePoseAgentJson ? 1f : preset.rigIntensity));   // throws PoseRejectedException: nothing has been written yet
             return asset.SaveAs(source, settings);
         }
     }
