@@ -199,11 +199,14 @@ namespace AISpriteAnimation
                     return;
                 }
 
+                int importedFps = transient.fps;
+                int importedFrames = cleaned.Poses.Length;
+                int correctedFrames = cleaned.Report.CorrectedFrameCount;
                 importedAsset = transient.SaveAs(source, settings);
                 Selection.activeObject = importedAsset;
                 EditorGUIUtility.PingObject(importedAsset);
-                status = "Imported and validated " + cleaned.Poses.Length + " frames at " + transient.fps +
-                    " FPS. " + cleaned.Report.CorrectedFrameCount + " frame(s) required correction. Saved: " +
+                status = "Imported and validated " + importedFrames + " frames at " + importedFps +
+                    " FPS. " + correctedFrames + " frame(s) required correction. Saved: " +
                     AssetDatabase.GetAssetPath(importedAsset);
                 statusType = MessageType.Info;
 
