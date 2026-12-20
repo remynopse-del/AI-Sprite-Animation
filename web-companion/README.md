@@ -40,3 +40,6 @@ All image processing in this prototype is client-side. No analytics, remote scri
 
 
 Android CI note: the debug APK workflow uses setup-android v4 and explicitly installs platform-tools, Android API 36 and Build Tools 36.0.0. It publishes the APK as a GitHub Actions artifact. See the Android build guide for installation steps.
+
+
+The Android CI build now resolves and compiles the OpenBone 0.4.21 Android runtime dependency as part of the debug APK build. This is dependency/build integration only; the native preview bridge and touch rig authoring UI remain future milestones.
