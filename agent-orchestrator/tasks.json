@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": "P1-native-openbone-host",
+      "title": "Native OpenBoneView host and bridge vertical slice",
+      "agent": "android-runtime",
+      "description": "Prototype a native Android screen that hosts OpenBoneView, loads a permissively licensed sample asset, and exposes a narrow validated Capacitor bridge. Do not change the web rig editor or source image pipeline.",
+      "depends_on": [],
+      "owns_paths": ["android/app/src/main/java/ai/spritemotion/app/runtime", "docs/native-runtime"],
+      "acceptance": ["Android CI build passes", "Bridge validates asset identifiers and app-private paths", "Load/play/pause/release and lifecycle tests exist", "Strict Preservation uses rigid attachments only"]
+    },
+    {
+      "id": "P2-rig-editor-design",
+      "title": "Touch rig editor vertical-slice design",
+      "agent": "rig-editor",
+      "description": "Inspect current browser companion and propose the smallest testable touch-first mask/pivot editor slice. Do not implement a competing rig schema.",
+      "depends_on": [],
+      "owns_paths": ["docs/rig-editor"],
+      "acceptance": ["Existing data contracts documented", "Touch interaction proposal includes pan/zoom, mask and pivot", "Source SHA-256 immutability acceptance tests specified"]
+    },
+    {
+      "id": "P4-export-contract",
+      "title": "Export metadata and validation contract",
+      "agent": "export",
+      "description": "Define a versioned export metadata contract and independent validation plan for transparent PNG frames, sprite sheets and GIF timing. Do not modify animation schemas.",
+      "depends_on": [],
+      "owns_paths": ["docs/export-contract"],
+      "acceptance": ["Frame order, dimensions, pivot, FPS, loop and source hash fields defined", "Alpha and timing validation cases specified", "Large image memory limits documented"]
+    },
+    {
+      "id": "P5-ai-model-evaluation",
+      "title": "Android-compatible pose and segmentation model evaluation",
+      "agent": "ai-research",
+      "description": "Compare candidate models for pose estimation and segmentation, including license/weights, Android feasibility, privacy, size and failure modes. No model weights are to be committed.",
+      "depends_on": [],
+      "owns_paths": [],
+      "acceptance": ["Pinned upstream versions and license terms", "Model size and CPU/GPU requirements", "Evaluation matrix and human-review requirements", "No weights or private user images stored in repository"]
+    }
+  ]
+}
