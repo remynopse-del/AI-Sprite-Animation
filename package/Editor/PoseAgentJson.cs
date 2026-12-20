@@ -12,7 +12,7 @@ namespace AISpriteAnimation
     /// </summary>
     public static class PoseAgentJson
     {
-        public sealed class Sequence
+        public sealed class Sequence : IRigPoseProvider
         {
             public string animation;
             public int frameCount;
@@ -21,6 +21,39 @@ namespace AISpriteAnimation
             public float baseline;
             public Vector2 pivot;
             public RigPose[] poses;
+
+            /// <summary>Resamples imported poses into the package's standard pose-provider contract.</summary>
+            public RigPose[] GetPoses(string requestedAnimation, int outputFrameCount, int cycle, float intensity)
+            {
+                if (poses == null || poses.Length == 0) throw new InvalidOperationException("The imported pose sequence is empty.");
+                if (outputFrameCount <= 0) return Array.Empty<RigPose>();
+                int sourceCount = poses.Length;
+                bool looping = cycle > 0;
+                int loopFrames = Mathf.Max(1, cycle);
+                var output = new RigPose[outputFrameCount];
+                for (int i = 0; i < outputFrameCount; i++)
+                {
+                    float sourcePosition = looping
+                        ? (i % loopFrames) * sourceCount / (float)loopFrames
+                        : (outputFrameCount <= 1 ? 0f : i * (sourceCount - 1f) / (outputFrameCount - 1f));
+                    int a = Mathf.Clamp(Mathf.FloorToInt(sourcePosition), 0, sourceCount - 1);
+                    int b = looping ? (a + 1) % sourceCount : Mathf.Min(a + 1, sourceCount - 1);
+                    float t = sourcePosition - Mathf.Floor(sourcePosition);
+                    var p = new RigPose();
+                    for (int part = 0; part < RigDefinition.PartCount; part++)
+                    {
+                        float degrees = Mathf.LerpAngle(poses[a].angle[part] * Mathf.Rad2Deg,
+                            poses[b].angle[part] * Mathf.Rad2Deg, t);
+                        p.angle[part] = degrees * Mathf.Deg2Rad * intensity;
+                        Vector2 shift = Vector2.LerpUnclamped(poses[a].shift[part], poses[b].shift[part], t) * intensity;
+                        p.shift[part] = new Vector2Int(Mathf.RoundToInt(shift.x), Mathf.RoundToInt(shift.y));
+                    }
+                    p.root = Vector2.LerpUnclamped(poses[a].root, poses[b].root, t) * intensity;
+                    p.hop = Mathf.LerpUnclamped(poses[a].hop, poses[b].hop, t) * intensity;
+                    output[i] = p;
+                }
+                return output;
+            }
         }
 
         private static readonly string[] RequiredPoints =
