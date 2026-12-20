@@ -135,6 +135,13 @@ Console.WriteLine("== Sprite Pose Agent JSON adapter");
     var resampled = imported.GetPoses("walk", 8, 8, 0.75f);
     Check(resampled.Length == 8 && Math.Abs(resampled[0].angle[(int)RigPart.Body]) <= Math.Abs(imported.poses[0].angle[(int)RigPart.Body]) + 0.001f,
         "imported sequence implements IRigPoseProvider and applies intensity");
+    Check(Vector2.Distance(resampled[0].root, imported.poses[0].root) < 0.001f
+        && Math.Abs(resampled[0].hop - imported.poses[0].hop) < 0.001f,
+        "pose intensity does not scale root travel or hop");
+    bool rejectsBadSchema = false;
+    try { PoseAgentJson.Import(poseAgentJson.Replace("\\"schemaVersion\\":\\"0.1\\"", "\\"schemaVersion\\":\\"9.9\\""), rig); }
+    catch (FormatException) { rejectsBadSchema = true; }
+    Check(rejectsBadSchema, "unsupported Sprite Pose Agent schema is rejected clearly");
 }
 
 // ---------------------------------------------------------------- 2. validation and repair
