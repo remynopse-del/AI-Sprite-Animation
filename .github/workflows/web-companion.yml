@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install dependencies and bundle browser bridge/GIF encoder
+        run: |
+          npm install
+          npm run build:web
       - name: Validate browser prototype structure and script syntax
         run: python web-companion/tests/validate.py
       - name: Validate Android packaging configuration
