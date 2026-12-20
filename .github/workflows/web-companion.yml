@@ -4,10 +4,14 @@ on:
     branches: [integration/spritemotion-ai]
     paths:
       - "web-companion/**"
+      - "package.json"
+      - "capacitor.config.json"
       - ".github/workflows/web-companion.yml"
   pull_request:
     paths:
       - "web-companion/**"
+      - "package.json"
+      - "capacitor.config.json"
       - ".github/workflows/web-companion.yml"
   workflow_dispatch:
 jobs:
@@ -23,3 +27,16 @@ jobs:
           python-version: "3.12"
       - name: Validate browser prototype structure and script syntax
         run: python web-companion/tests/validate.py
+      - name: Validate Android packaging configuration
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          package = json.loads(Path("package.json").read_text())
+          config = json.loads(Path("capacitor.config.json").read_text())
+          assert package["dependencies"]["@capacitor/core"].startswith("^8.")
+          assert package["dependencies"]["@capacitor/android"].startswith("^8.")
+          assert config["webDir"] == "web-companion"
+          assert (Path(config["webDir"]) / "index.html").is_file()
+          print("PASS: Capacitor Android package and web directory configuration")
+          PY
