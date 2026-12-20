@@ -25,9 +25,12 @@ var sequence = PoseAgentJson.Import(
 
 RigPose[] poses = sequence.poses;
 float fps = sequence.fps;
+
+// Or use the sequence directly wherever an IRigPoseProvider is accepted:
+RigPose[] resampled = sequence.GetPoses("walk", 8, 8, 0.75f);
 ```
 
-Call the package's usual `PoseValidator` and `PoseConstraints` pipeline before passing imported poses to the renderer. Do not render unvalidated third-party pose data.
+The imported `Sequence` implements `IRigPoseProvider`, resamples cyclic or one-shot sequences, and applies the requested intensity. Call the package's usual `PoseValidator` and `PoseConstraints` pipeline before passing imported poses to the renderer. Do not render unvalidated third-party pose data.
 
 ## Mapping conventions
 
