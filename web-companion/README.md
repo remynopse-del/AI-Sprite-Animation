@@ -27,7 +27,7 @@ The native Android OpenBone bridge accepts documents already stored under the ap
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
-This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
+GIF exports use a shared palette capped at 255 opaque colours plus a transparent index, so colour quantization can alter source colours; PNG is the lossless-colour option. GIF export is limited to 4 million total frame pixels to protect Android memory. This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
 
 ## Next integration milestones
 1. Add a shared rig/pose JSON schema and validate exports against the Unity importer.
