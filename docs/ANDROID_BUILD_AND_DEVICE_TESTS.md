@@ -97,7 +97,7 @@ A GitHub Actions workflow at .github/workflows/android-apk.yml now generates the
 ## Current limitations
 
 - The current PWA preview still moves a flattened sprite as one image; it is not a limb rig.
-- Capacitor configuration is added, but the Android platform project and APK have not been generated.
-- OpenBone is a researched candidate; the runtime has not yet been integrated.
+- Capacitor configuration is committed; CI generates the Android platform project on each build. APK availability depends on a successful artifact upload.
+- OpenBone 0.4.21 is added as a dependency in the CI-generated Android app. A native OpenBoneView screen and Capacitor bridge are not yet implemented.
 - No physical Android test has been run in this environment.
 - The Unity editor and C# harness still require a computer with the matching Unity/.NET toolchain.
