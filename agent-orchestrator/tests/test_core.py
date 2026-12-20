@@ -1,4 +1,3 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +10,7 @@ class PlannerTests(unittest.TestCase):
     def test_parallel_independent_tasks_share_wave(self):
         tasks = [
             Task("a", "A", "android-runtime", "x", owns_paths=("android/a",)),
-            Task("b", "B", "export", "x", owns_paths=("docs/export",)),
+            Task("b", "B", "export", "x", owns_paths=("docs/export-contract",)),
         ]
         self.assertEqual(build_plan(tasks).waves, [["a", "b"]])
 
@@ -48,7 +47,12 @@ class PlannerTests(unittest.TestCase):
             build_plan(tasks)
 
     def test_rejects_unrelated_project_paths(self):
-        tasks = [Task("a", "A", "android-runtime", "x", owns_paths=("Jiggle-Physics-Workflow/src",))]
+        tasks = [Task("a", "A", "android-runtime", "x", owns_paths=("-LAW-Dungeon/src",))]
+        with self.assertRaises(PlanError):
+            build_plan(tasks)
+
+    def test_rejects_paths_outside_agent_allowlist(self):
+        tasks = [Task("a", "A", "android-runtime", "x", owns_paths=("web-companion/export",))]
         with self.assertRaises(PlanError):
             build_plan(tasks)
 
