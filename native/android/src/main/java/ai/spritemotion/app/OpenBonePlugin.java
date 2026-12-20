@@ -1,0 +1,248 @@
+package ai.spritemotion.app;
+
+import android.app.Dialog;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.openbone.android.FontSource;
+import com.openbone.android.ImageSource;
+import com.openbone.android.OpenBoneView;
+import com.openbone.android.SoundSource;
+import com.openbone.runtime.FiredEvent;
+
+import java.io.File;
+import java.io.IOException;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
+
+/**
+ * Narrow OpenBone bridge. Documents and referenced assets must already be under
+ * filesDir/projects. No arbitrary filesystem paths or script evaluation are exposed.
+ */
+@CapacitorPlugin(name = "OpenBone")
+public class OpenBonePlugin extends Plugin {
+    private static final long MAX_DOCUMENT_BYTES = 5L * 1024L * 1024L;
+    private static final long MAX_ASSET_BYTES = 20L * 1024L * 1024L;
+    private static final long MAX_IMAGE_PIXELS = 40_000_000L;
+
+    private Dialog playerDialog;
+    private OpenBoneView playerView;
+
+    @PluginMethod
+    public void openDocument(PluginCall call) {
+        String relativePath = call.getString("relativePath");
+        if (relativePath == null || relativePath.trim().isEmpty()) {
+            call.reject("relativePath is required");
+            return;
+        }
+        File projectsRoot = new File(getContext().getFilesDir(), "projects");
+        try {
+            File root = projectsRoot.getCanonicalFile();
+            File document = new File(root, relativePath).getCanonicalFile();
+            if (!isInside(root, document) || !document.isFile()) {
+                call.reject("Document must be an existing file inside the private projects directory");
+                return;
+            }
+            String lower = document.getName().toLowerCase(java.util.Locale.ROOT);
+            if (!(lower.endsWith(".obone") || lower.endsWith(".obonb"))) {
+                call.reject("Only .obone and .obonb documents are supported");
+                return;
+            }
+            if (document.length() <= 0 || document.length() > MAX_DOCUMENT_BYTES) {
+                call.reject("Document is empty or exceeds the 5 MB safety limit");
+                return;
+            }
+            byte[] bytes = java.nio.file.Files.readAllBytes(document.toPath());
+            File documentDirectory = document.getParentFile();
+
+            ImageSource images = new ImageSource() {
+                @Override public Bitmap load(String src) {
+                    Bitmap embedded = ImageSource.Companion.decodeDataUrl(src);
+                    if (embedded != null) {
+                        if ((long) embedded.getWidth() * embedded.getHeight() > MAX_IMAGE_PIXELS) {
+                            embedded.recycle();
+                            return null;
+                        }
+                        return embedded;
+                    }
+                    File asset = resolveChild(documentDirectory, src);
+                    if (asset == null || !asset.isFile() || asset.length() > MAX_ASSET_BYTES) return null;
+                    BitmapFactory.Options bounds = new BitmapFactory.Options();
+                    bounds.inJustDecodeBounds = true;
+                    BitmapFactory.decodeFile(asset.getAbsolutePath(), bounds);
+                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
+                        (long) bounds.outWidth * bounds.outHeight > MAX_IMAGE_PIXELS) return null;
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                    return BitmapFactory.decodeFile(asset.getAbsolutePath(), options);
+                }
+            };
+
+            SoundSource sounds = new SoundSource() {
+                @Override public byte[] load(String src) {
+                    byte[] embedded = SoundSource.Companion.decodeDataUrl(src);
+                    if (embedded != null) return embedded.length <= MAX_ASSET_BYTES ? embedded : null;
+                    File asset = resolveChild(documentDirectory, src);
+                    if (asset == null || !asset.isFile() || asset.length() > MAX_ASSET_BYTES) return null;
+                    try {
+                        return java.nio.file.Files.readAllBytes(asset.toPath());
+                    } catch (IOException ex) {
+                        return null;
+                    }
+                }
+            };
+            FontSource fonts = sounds::load;
+
+            String stateMachine = call.getString("stateMachine");
+            getActivity().runOnUiThread(() -> {
+                try {
+                    closePlayer();
+                    OpenBoneView next = new OpenBoneView(getContext());
+                    next.setAudioEnabled(false);
+                    next.setFit(OpenBoneView.Fit.CONTAIN);
+                    next.setBackgroundColor(Color.TRANSPARENT);
+                    next.load(bytes, images, sounds, fonts);
+                    if (stateMachine != null && !stateMachine.trim().isEmpty()) {
+                        next.useStateMachine(stateMachine);
+                    }
+                    next.onEvent(new Function1<FiredEvent, Unit>() {
+                        @Override public Unit invoke(FiredEvent event) {
+                            JSObject payload = new JSObject();
+                            payload.put("name", event.name);
+                            payload.put("id", event.id);
+                            payload.put("time", event.time);
+                            payload.put("animation", event.animation);
+                            notifyListeners("openBoneEvent", payload);
+                            return Unit.INSTANCE;
+                        }
+                    });
+                    Dialog dialog = new Dialog(getActivity());
+                    FrameLayout frame = new FrameLayout(getContext());
+                    frame.setBackgroundColor(Color.TRANSPARENT);
+                    frame.addView(next, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    dialog.setContentView(frame);
+                    dialog.setCancelable(true);
+                    dialog.setOnDismissListener(ignored -> {
+                        next.release();
+                        if (playerView == next) playerView = null;
+                        if (playerDialog == dialog) playerDialog = null;
+                    });
+                    playerView = next;
+                    playerDialog = dialog;
+                    dialog.show();
+                    if (dialog.getWindow() != null) {
+                        dialog.getWindow().setLayout(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT);
+                    }
+                    JSObject result = new JSObject();
+                    result.put("opened", true);
+                    result.put("document", document.getName());
+                    call.resolve(result);
+                } catch (Exception ex) {
+                    closePlayer();
+                    call.reject("Could not open OpenBone document: " + ex.getMessage(), ex);
+                }
+            });
+        } catch (Exception ex) {
+            call.reject("Could not validate OpenBone document: " + ex.getMessage(), ex);
+        }
+    }
+
+    @PluginMethod
+    public void setInput(PluginCall call) {
+        OpenBoneView current = playerView;
+        String name = call.getString("name");
+        Object value = call.getData().opt("value");
+        if (current == null) { call.reject("No OpenBone document is open"); return; }
+        if (name == null || name.trim().isEmpty() ||
+            !(value instanceof Boolean || value instanceof Number || value instanceof String)) {
+            call.reject("name and a Boolean, Number or String value are required");
+            return;
+        }
+        current.set(name, value);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void fire(PluginCall call) {
+        OpenBoneView current = playerView;
+        String trigger = call.getString("trigger");
+        if (current == null) { call.reject("No OpenBone document is open"); return; }
+        if (trigger == null || trigger.trim().isEmpty()) { call.reject("trigger is required"); return; }
+        current.fire(trigger);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void play(PluginCall call) {
+        OpenBoneView current = playerView;
+        String animation = call.getString("animation");
+        if (current == null) { call.reject("No OpenBone document is open"); return; }
+        if (animation == null || animation.trim().isEmpty()) { call.reject("animation is required"); return; }
+        boolean loop = call.getData().optBoolean("loop", true);
+        int track = call.getData().optInt("track", 0);
+        if (track < 0 || track > 7) { call.reject("track must be between 0 and 7"); return; }
+        current.play(animation, loop, track);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void pause(PluginCall call) {
+        if (playerView == null) { call.reject("No OpenBone document is open"); return; }
+        playerView.setPlaying(false);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void resume(PluginCall call) {
+        if (playerView == null) { call.reject("No OpenBone document is open"); return; }
+        playerView.setPlaying(true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void close(PluginCall call) {
+        getActivity().runOnUiThread(this::closePlayer);
+        call.resolve();
+    }
+
+    private void closePlayer() {
+        Dialog dialog = playerDialog;
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        } else if (playerView != null) {
+            playerView.release();
+            playerView = null;
+        }
+        playerDialog = null;
+    }
+
+    private static boolean isInside(File root, File candidate) throws IOException {
+        String rootPath = root.getCanonicalPath();
+        String candidatePath = candidate.getCanonicalPath();
+        return candidatePath.startsWith(rootPath + File.separator);
+    }
+
+    private static File resolveChild(File directory, String relative) {
+        if (relative == null || relative.trim().isEmpty() || relative.startsWith("/") ||
+            relative.contains("\\") || relative.matches("^[A-Za-z]:.*")) return null;
+        try {
+            File root = directory.getCanonicalFile();
+            File candidate = new File(root, relative).getCanonicalFile();
+            return isInside(root, candidate) ? candidate : null;
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+}
