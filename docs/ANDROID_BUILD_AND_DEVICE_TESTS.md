@@ -1,13 +1,13 @@
 # SpriteMotion AI — Android implementation and device workflow
 
-Status: implementation plan plus Capacitor packaging configuration. This is not yet a built APK.
+Status: native OpenBone player, touch rig metadata authoring, PNG/GIF export and CI packaging are implemented in draft PR #7. The combined Android emulator smoke test is being added; physical-device verification remains outstanding.
 
 ## Decision
 
 Use a shared web/native architecture:
 
 - Capacitor 8 packages the existing dependency-light browser companion as an Android application.
-- OpenBone 0.4.21 is the first candidate for articulated rig authoring/playback and animation export. Integrate its Android runtime as a dedicated native module after a small proof-of-concept passes.
+- OpenBone 0.4.21 is integrated as a native playback proof-of-concept through a dedicated Capacitor plugin. It is not yet the authoritative articulated editor or renderer.
 - The existing Unity rig and renderer remain the authoritative Strict Preservation implementation until the OpenBone adapter proves pixel-level equivalence.
 - Hosted GPU processing is optional and used only for opt-in Intelligent Reconstruction. The Android client should remain useful without a GPU backend or account.
 
@@ -36,19 +36,26 @@ This avoids attempting to run Unity Editor, CUDA/PyTorch, ComfyUI or large diffu
 - Use nearest-neighbour rendering for pixel art; make filtering a deliberate project setting.
 - Keep a stable canvas and skeleton origin so animation frames do not jitter.
 
-See [OPENBONE_ANDROID_INTEGRATION.md](OPENBONE_ANDROID_INTEGRATION.md) for the verified Kotlin API, dependency coordinates, project adapter design and strict-preservation gates. The APK workflow now adds the OpenBone Android Maven dependency during CI; this is build integration only, not yet a native preview screen.\n\n## OpenBone proof-of-concept gate
+See [OPENBONE_ANDROID_INTEGRATION.md](OPENBONE_ANDROID_INTEGRATION.md) for the native player bridge, SAF import, security limits and remaining adapter gates. The APK workflow bundles the JS bridge, adds OpenBone 0.4.21, compiles the native plugin and runs an emulator launch smoke test.
 
-Pin the initial evaluation to OpenBone 0.4.21. Do not copy its source into this repository yet.
+## OpenBone proof-of-concept status
 
-1. Create a tiny test character with separate head, torso, upper/lower arms and legs.
-2. Export/load the .obone document in the Android runtime.
-3. Verify touch input, resize, device rotation, background/foreground lifecycle and offline playback.
-4. Compare rendered frames and pivots against a known reference.
-5. Test rigid-part settings first; then test mesh deformation separately.
-6. Run OpenBone's Android/JVM conformance tests and capture a physical-device test report.
-7. Only after the gate passes, implement a versioned adapter between OpenBone documents and SpriteMotion's shared rig/pose manifest.
+Implemented in draft PR #7:
+1. Native Capacitor plugin registers OpenBoneView and opens a full-screen player dialog.
+2. Android Storage Access Framework picker imports one .obone/.obonb document or a ZIP containing exactly one document plus relative assets.
+3. Imported files are copied into app-private project storage; ZIP extraction enforces path, entry-count, compressed-size and expanded-size limits.
+4. Bridge exposes open, setInput, fire, play, pause, resume, close and animation-event callbacks. Audio is disabled by default.
+5. Android CI compiles the plugin and runs a launch smoke test on an API 35 emulator.
 
-The Android runtime documentation currently lists Maven artifacts io.openbone:openbone-runtime:0.4.21 and io.openbone:openbone-android:0.4.21. The editor itself is a separate browser/desktop application; the native Android runtime is not automatically a full phone-friendly rig editor.
+Still required:
+- Load a known licensed fixture and verify actual playback, input, event and asset resolution.
+- Test screen rotation, background/foreground lifecycle and offline use.
+- Compare rendered frames and pivots against known references.
+- Run OpenBone Android/JVM conformance tests.
+- Install and test on a physical Android phone.
+- Implement the shared rig/pose adapter only after the rendering conformance gate passes.
+
+The native runtime is a player proof-of-concept, not a full phone-friendly articulated rig editor.
 
 ## AI assistance on Android
 
@@ -77,9 +84,20 @@ In Android Studio, build a debug APK first and install it on the physical device
 
     npx cap sync android
 
-A GitHub Actions workflow at .github/workflows/android-apk.yml now generates the Android project in a clean Ubuntu build environment and builds a debug APK. It uploads the APK as the artifact spritemotion-android-debug for 14 days. This allows an Android-only user to retrieve a cloud-built APK from the Actions run without installing Android Studio on the phone. The generated android/ project is intentionally not committed yet; CI regenerates it from the Capacitor configuration so the native project cannot drift silently.
+A GitHub Actions workflow at .github/workflows/android-apk.yml generates the Android project, bundles the native bridge, builds a debug APK, runs an emulator launch smoke test and uploads the artifact spritemotion-android-debug for 14 days. This allows an Android-only user to retrieve a cloud-built APK from the Actions run without installing Android Studio on the phone. The generated android/ project is intentionally not committed yet; CI regenerates it from the Capacitor configuration so the native project cannot drift silently.
 
-## Get the cloud-built APK from an Android phone\n\n1. Open the repository on GitHub and select **Actions**.\n2. Open the latest **Build SpriteMotion Android APK** run for the integration/spritemotion-ai branch.\n3. Wait for the job to complete successfully.\n4. In **Artifacts**, download **spritemotion-android-debug**.\n5. Extract the ZIP and open app-debug.apk. Android may ask you to allow installs from that browser/file manager; only proceed if the artifact came from this repository's successful workflow run.\n6. Install and run the app, then report crashes, import/export issues and screenshots.\n\nThis debug build is for testing, not a signed Play Store release. A release build needs a protected signing key and a separate release workflow.\n\n## Physical Android acceptance checklist
+## Get the cloud-built APK from an Android phone
+
+1. Open the repository on GitHub and select **Actions**.
+2. Open the latest successful **Build SpriteMotion Android APK** run for PR #7 / the integrated development branch.
+3. Wait for the job to complete successfully.
+4. In **Artifacts**, download **spritemotion-android-debug**.
+5. Extract the ZIP and open app-debug.apk. Android may ask you to allow installs from that browser/file manager; only proceed if the artifact came from this repository's successful workflow run.
+6. Install and run the app, then report crashes, import/export issues and screenshots.
+
+This debug build is for testing, not a signed Play Store release. A release build needs a protected signing key and a separate release workflow.
+
+## Physical Android acceptance checklist
 
 - [ ] Installs and launches on Android 13 / Samsung Galaxy A32 class device.
 - [ ] Imports a large PNG through Android picker without crashing.
@@ -97,7 +115,7 @@ A GitHub Actions workflow at .github/workflows/android-apk.yml now generates the
 ## Current limitations
 
 - The current PWA preview still moves a flattened sprite as one image; it is not a limb rig.
-- Capacitor configuration is committed; CI generates the Android platform project on each build. A debug APK was successfully built and uploaded in run 50660080173 (artifact 17378869220; expires 3 January 2027).
-- OpenBone 0.4.21 is included in the successfully built CI-generated Android app. A native OpenBoneView screen and Capacitor bridge are not yet implemented.
+- Capacitor configuration is committed; CI generates the Android platform project on each build.
+- OpenBone 0.4.21, the native OpenBoneView player and Capacitor bridge compile into the debug APK. The combined PR #7 build includes the touch rig metadata editor and GIF/PNG export; the latest APK artifact is available from its successful Actions run.
 - No physical Android test has been run in this environment.
 - The Unity editor and C# harness still require a computer with the matching Unity/.NET toolchain.
