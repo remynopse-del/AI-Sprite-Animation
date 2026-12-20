@@ -22,11 +22,11 @@ The PWA does not install Unity Editor or add limb rigging. It is the lightweight
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
-- Export a transparent horizontal PNG sprite sheet.
+- Export a transparent horizontal PNG sprite sheet.\n- Manually author polygon part masks and a source-coordinate pivot using touch or mouse.\n- Undo recent rig edits and export a versioned Strict Preservation rig-project JSON sidecar with source SHA-256.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
-This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
+The mask editor stores polygon and pivot metadata only. It does not yet cut parts into independent layers, define joints/parent hierarchies, or render articulated limb animation. This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
 
 ## Next integration milestones
 1. Add a shared rig/pose JSON schema and validate exports against the Unity importer.
