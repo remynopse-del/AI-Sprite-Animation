@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 html = (root / "index.html").read_text(encoding="utf-8")
 required = [
     'id="file"', 'id="preview"', 'id="motion"', 'id="frames"',
-    'id="fps"', 'id="strength"', 'id="play"', 'id="export"', 'id="gifExport"', 'encodeGif', 'image/gif', 'gifenc', 'id="openbone"', 'openbone-bridge.bundle.js', 'pickDocument', 'openDocument',
+    'id="fps"', 'id="strength"', 'id="play"', 'id="export"', 'id="gifExport"', 'encodeGif', 'image/gif', 'id="openbone"', 'openbone-bridge.bundle.js', 'pickDocument', 'openDocument',
     "URL.createObjectURL", "imageSmoothingEnabled=false",
     "toBlob", "spritemotion-", 'rel="manifest"',
     'navigator.serviceWorker.register("./sw.js")'
@@ -16,6 +16,9 @@ required = [
 missing = [item for item in required if item not in html]
 if missing:
     raise SystemExit("Missing browser companion features: " + ", ".join(missing))
+gif_bridge = (root / "openbone-bridge.js").read_text(encoding="utf-8")
+if "from 'gifenc'" not in gif_bridge or "export function encodeGif" not in gif_bridge:
+    raise SystemExit("GIF encoder dependency or API export is missing")
 manifest = json.loads((root / "manifest.webmanifest").read_text(encoding="utf-8"))
 if manifest.get("display") != "standalone" or not manifest.get("start_url"):
     raise SystemExit("PWA manifest must define standalone display and start_url")
