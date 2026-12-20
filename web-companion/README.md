@@ -22,7 +22,9 @@ The PWA does not install Unity Editor or add limb rigging. It is the lightweight
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
-- Export a transparent horizontal PNG sprite sheet.\n- Manually author polygon part masks and a source-coordinate pivot using touch or mouse.\n- Undo recent rig edits and export a versioned Strict Preservation rig-project JSON sidecar with source SHA-256.
+- Export a transparent horizontal PNG sprite sheet.
+- Manually author polygon part masks and a source-coordinate pivot using touch or mouse.
+- Undo recent rig edits and export a versioned Strict Preservation rig-project JSON sidecar with source SHA-256.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
