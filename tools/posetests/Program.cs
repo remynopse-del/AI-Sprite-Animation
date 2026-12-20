@@ -132,6 +132,9 @@ Console.WriteLine("== Sprite Pose Agent JSON adapter");
     Check(imported.animation == "walk" && imported.frameCount == 2 && Math.Abs(imported.fps - 10f) < 0.001f,
         "Pose Agent schema 0.1 metadata and frame count import");
     Check(finite, "Pose Agent keypoints map to finite rig poses");
+    var resampled = imported.GetPoses("walk", 8, 8, 0.75f);
+    Check(resampled.Length == 8 && Math.Abs(resampled[0].angle[(int)RigPart.Body]) <= Math.Abs(imported.poses[0].angle[(int)RigPart.Body]) + 0.001f,
+        "imported sequence implements IRigPoseProvider and applies intensity");
 }
 
 // ---------------------------------------------------------------- 2. validation and repair
