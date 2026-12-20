@@ -8,7 +8,8 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:doctor": "cap doctor",
-    "build:web": "esbuild web-companion/openbone-bridge.js --bundle --format=iife --global-name=SpriteMotionNative --outfile=web-companion/openbone-bridge.bundle.js"
+    "build:web": "esbuild web-companion/openbone-bridge.js --bundle --format=iife --global-name=SpriteMotionNative --outfile=web-companion/openbone-bridge.bundle.js",
+    "test:gif": "node tests/gif-smoke-test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
