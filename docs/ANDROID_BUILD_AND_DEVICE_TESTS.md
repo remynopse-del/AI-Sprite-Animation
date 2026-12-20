@@ -66,7 +66,7 @@ Model files must be version-pinned, checksum-verified and separately licensed. D
 
 The repository now includes package.json and capacitor.config.json.
 
-On a computer with Node.js 22+, Android Studio, JDK 17+ and Android SDK installed:
+For local development, use Node.js 22+, Android Studio 2025.2.1 or newer, and Android SDK API 24 or newer. Android Studio installs the appropriate JDK for you; Capacitor 8 supports Android 7+.
 
     npm install
     npx cap add android
@@ -77,9 +77,9 @@ In Android Studio, build a debug APK first and install it on the physical device
 
     npx cap sync android
 
-The generated android/ project is intentionally not committed yet: it should be generated and validated using the pinned Capacitor dependency set, then committed with its Gradle wrapper and reproducible build configuration.
+A GitHub Actions workflow at .github/workflows/android-apk.yml now generates the Android project in a clean Ubuntu build environment and builds a debug APK. It uploads the APK as the artifact spritemotion-android-debug for 14 days. This allows an Android-only user to retrieve a cloud-built APK from the Actions run without installing Android Studio on the phone. The generated android/ project is intentionally not committed yet; CI regenerates it from the Capacitor configuration so the native project cannot drift silently.
 
-## Physical Android acceptance checklist
+## Get the cloud-built APK from an Android phone\n\n1. Open the repository on GitHub and select **Actions**.\n2. Open the latest **Build SpriteMotion Android APK** run for the integration/spritemotion-ai branch.\n3. Wait for the job to complete successfully.\n4. In **Artifacts**, download **spritemotion-android-debug**.\n5. Extract the ZIP and open app-debug.apk. Android may ask you to allow installs from that browser/file manager; only proceed if the artifact came from this repository's successful workflow run.\n6. Install and run the app, then report crashes, import/export issues and screenshots.\n\nThis debug build is for testing, not a signed Play Store release. A release build needs a protected signing key and a separate release workflow.\n\n## Physical Android acceptance checklist
 
 - [ ] Installs and launches on Android 13 / Samsung Galaxy A32 class device.
 - [ ] Imports a large PNG through Android picker without crashing.
