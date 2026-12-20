@@ -116,6 +116,13 @@ Therefore:
 - ComfyUI IPAdapter declares GPL-3.0; integrating or distributing its code has GPL obligations. Prefer documenting it as an external ComfyUI dependency rather than copying it into a differently licensed core.
 - Check the current licence and model terms for every checkpoint, ControlNet, pose model and training dataset before download or redistribution. Do not commit model weights to Git.
 
+
+## Supporting tool audit notes
+
+- **Bitmapflow** is a standalone Godot GUI app. Its README describes Windows/Linux executables and a source build requiring Godot 3.2.3+, Rust nightly and OpenCV 4.x. It estimates optical flow and warns that in-betweens often need hand editing. Treat it as an optional manual post-process, not an always-on server worker or Android-native component.
+- **Sprite Stack Animation** is a browser canvas renderer for hand-authored PNG slices. Its gait uses distance-driven stepping, planted feet and two-bone IK. It is useful for characters designed as separate strips, but does not recover parts from one flattened sprite.
+- **ComfyUI IPAdapter** is an optional custom-node dependency for image-reference conditioning. It is only used in Reconstruction mode; it cannot guarantee exact identity or pixel preservation. Model weights and their terms must be handled separately.
+
 ## Implementation milestones
 
 ### M0 — Baseline and safety
@@ -138,14 +145,15 @@ Therefore:
 - [ ] Add direct browser-to-Unity transfer after a secure service boundary exists.
 
 ### M3 — Optional smoothing and expanded rigs
-- Add Bitmapflow as an optional offline/worker stage.
-- Add reusable profiles for non-humanoid characters and custom limb counts.
-- Use sprite-stack only as an optional layered/stacked character renderer.
+- [ ] Add a reviewed manual export/import bridge for Bitmapflow. Its upstream project is a standalone Godot GUI application with Windows/Linux releases, not a documented headless worker or Android library; do not make it a runtime dependency.
+- [ ] Export approved keyframes as original-resolution PNGs, let the user process them externally, then re-import the candidate sequence for palette/alpha/silhouette QA before approval.
+- [ ] Add reusable profiles for non-humanoid characters and custom limb counts.
+- [ ] Keep sprite-stack as an optional browser renderer for characters authored as PNG slices; it is not a converter for arbitrary flattened sprites.
 
 ### M4 — Reconstruction and multi-view
-- Add IPAdapter/ComfyUI as an opt-in external worker.
-- Generate candidate views with explicit uncertainty and manual approval.
-- Rig each approved view separately and test rotations between known views.
+- [ ] Keep IPAdapter/ComfyUI as an opt-in external dependency; the IPAdapter fork is a custom-node integration and model files must be installed separately.
+- [ ] Generate candidate views with explicit uncertainty and manual approval.
+- [ ] Rig each approved view separately and test rotations between known views.
 
 ### M5 — Android-ready hosted product
 - Responsive browser interface, resumable uploads, job queue, storage and downloads.
