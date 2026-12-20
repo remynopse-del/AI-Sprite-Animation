@@ -69,3 +69,19 @@ The browser companion is now being made installable as a Progressive Web App wit
 - Unity 6000.6 import, preview, build and visual preservation: manual.
 - OpenBone adapter: not started; first create a tiny fixture rig and compare rendered frames before adopting.
 - No APK, cloud backend or model weights are part of this milestone.
+
+## Audit of connected user forks (available repositories)
+
+The following connected forks were inspected at their named refs during this pass. This is not a claim that every fork in the account was exhaustively audited.
+
+- `remynopse-del/sprite-pose-agent@main` reports v1.3.1. Its actual `app.js` JSON export writes `schemaVersion: "0.1"`, `animation`, `frameCount`, `fps`, `canvas.width/height`, `baseline`, `pivot`, and indexed `frames` with the 11 named joints. This matches the field contract expected by `PoseAgentJson`; the C# test harness includes a representative export-shaped fixture. The separate `pose-library/walk.json` is a template metadata file, not the complete export.
+- `remynopse-del/ProPainter@cloud-gpu-deploy` is a Gradio/Hugging Face-style deployment branch and still documents CUDA/PyTorch model requirements. It is a potential hosted video inpainting/interpolation experiment, not a lightweight Android client-side feature or an articulated sprite rig. Preserve the user's branch and changes; do not replace it with upstream.
+- `remynopse-del/Pixelorama@starlink/integration-notes` describes a Godot 4.8-based pixel-art editor with web builds and frame/layer animation. Use it for manual pixel cleanup and sprite-sheet QA, not as a skeletal runtime.
+- `remynopse-del/rembg@main` supports CPU/GPU background removal through Python/ONNX Runtime. Treat it as an optional segmentation pre-process; it cannot identify correct limb boundaries or reconstruct hidden pixels.
+- `remynopse-del/ECCV2022-RIFE@main` is an optical-flow video frame interpolation model. It can create in-betweens from two frames, but it may distort pixel edges, palette and silhouette; it belongs only in the optional reviewed post-process lane.
+- `remynopse-del/ComfyUI@master` and the related IPAdapter/pose workflow are optional reconstruction infrastructure. Keep them out of the default pixel-preserving path.
+- `LibreSprite`, `Pixelorama-MCP`, `LibreSprite-MCP`, and other art-editor forks are authoring/cleanup tools. They should not be imported as runtime dependencies without a specific integration need.
+
+## Verified browser milestone
+
+The companion now has a PWA manifest, SVG app icon and service worker that caches only the static app shell. User image files are not written into the service-worker cache. GitHub Actions run 50659377433 passed the PWA manifest checks, page JavaScript syntax check and service-worker syntax check. This is a CI smoke test, not a physical Android installation test.
