@@ -1,6 +1,6 @@
 # SpriteMotion AI — Android browser companion (prototype)
 
-This is a dependency-free, static browser prototype for phones and desktop browsers.
+This is a static browser prototype for phones and desktop browsers. The Capacitor bridge is bundled at build time; the browser runtime remains local-first and does not require a backend.
 
 ## Publish to GitHub Pages
 1. In the repository, open **Settings → Pages**.
