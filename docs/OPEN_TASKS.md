@@ -1,6 +1,6 @@
 # SpriteMotion AI — open task register
 
-Updated 20 December 2026. This file is the source-of-truth task list while GitHub Issues are disabled in this repository.
+Updated 20 December 2026. This file is the source-of-truth task list while GitHub Issues are disabled.
 
 ## P0 — Android build and delivery
 
@@ -20,7 +20,8 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P2 — Manual rig editor
 
-- [ ] Add touch canvas pan/zoom and selection.
+- [x] Define touch-first editor vertical slice, preservation invariants and acceptance tests in [TOUCH_EDITOR_V1.md](rig-editor/TOUCH_EDITOR_V1.md).
+- [ ] Implement touch canvas pan/zoom and selection.
 - [ ] Add brush/eraser and polygon mask authoring for body parts.
 - [ ] Add joint and pivot handles with undo/redo.
 - [ ] Save/reopen a versioned project and preserve original source hash.
@@ -35,10 +36,11 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P4 — Export
 
+- [x] Define v1 metadata shape, preservation rules and decode-based validation matrix in [EXPORT_METADATA_V1.md](export-contract/EXPORT_METADATA_V1.md).
 - [ ] Export transparent PNG frame sequences.
 - [ ] Export horizontal/vertical sprite sheets.
 - [ ] Export animated GIF with timing and loop controls.
-- [ ] Export versioned metadata JSON including frame dimensions, pivot, FPS and source hash.
+- [ ] Implement versioned metadata JSON including frame dimensions, pivot, FPS and source hash.
 - [ ] Test alpha, timing, large images and memory limits.
 
 ## P5 — Optional AI assistance
