@@ -226,8 +226,10 @@ public class OpenBonePlugin extends Plugin {
                     }
                 }
             }
+            String projectPath = project.getCanonicalPath();
+            String documentPath = importedDocument.getCanonicalPath();
             String relativeDocument = project.getName() + "/" +
-                project.toPath().relativize(importedDocument.toPath()).toString().replace(File.separatorChar, '/');
+                documentPath.substring(projectPath.length() + 1).replace(File.separatorChar, '/');
             JSObject payload = new JSObject();
             payload.put("relativePath", relativeDocument);
             payload.put("fileName", importedDocument.getName());
