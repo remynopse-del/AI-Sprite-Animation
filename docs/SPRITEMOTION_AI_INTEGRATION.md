@@ -129,9 +129,12 @@ Therefore:
 - Export PNG frames, GIF and sprite sheet with stable baseline/pivot.
 
 ### M2 — Browser pose-study workflow
-- Embed or adapt pose-agent's templates and timeline.
-- Convert pose-agent skeleton coordinates into the primary rig.
-- Add manual keyframe edits, preview, approve/reject and JSON interchange.
+- [x] Confirm the current Sprite Pose Agent schema 0.1 export format.
+- [x] Add `PoseAgentJson.Import` to convert the exported keypoints to the existing OpenPose mapper and `RigPose` data.
+- [x] Add a two-frame adapter fixture to the pure-math test harness.
+- [ ] Run the Unity-backed test harness on a machine with the documented Unity 6000.6.0f1 installation.
+- [ ] Add a clickable in-editor import UI and preview/approve/reject workflow.
+- [ ] Add direct browser-to-Unity transfer after a secure service boundary exists.
 
 ### M3 — Optional smoothing and expanded rigs
 - Add Bitmapflow as an optional offline/worker stage.
@@ -150,4 +153,4 @@ Therefore:
 
 ## Current audit result
 
-All five expected forks exist under `remynopse-del` and point to the intended upstream repositories. The GitHub compare checks reported the forks' `main` branches identical to upstream `main` at audit time; this integration branch is therefore deliberately isolated from upstream-tracking `main`. No source repository has been merged, no upstream code has been copied into another project, and no model weights have been downloaded.
+All five expected forks exist under `remynopse-del` and point to the intended upstream repositories. The GitHub compare checks reported the forks' `main` branches identical to upstream `main` at audit time; this integration branch is therefore deliberately isolated from upstream-tracking `main`. The first source-level adapter (`PoseAgentJson.cs`) was authored in this branch against the existing `OpenPoseMapper` and `RigPose` APIs. No upstream source repository has been merged or copied into the core, and no model weights have been downloaded. The Unity-backed harness has not been run in this session.
