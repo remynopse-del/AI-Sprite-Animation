@@ -45,11 +45,12 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P5 — Optional AI assistance
 
-- [ ] Research and pin Android-compatible pose and segmentation models.
+- [x] Prepare an initial Android pose/segmentation candidate shortlist and device evaluation protocol in [MODEL_EVALUATION.md](ai-model-evaluation/MODEL_EVALUATION.md).
+- [ ] Pin exact Android-compatible pose and segmentation model versions after license and checksum verification.
 - [ ] Implement suggestion adapters with confidence scores and manual review.
 - [ ] Ensure rejection/undo restores prior state.
 - [ ] Keep AI-generated pixels and inferred views in Reconstruction only.
-- [ ] Document model provenance, license, checksum, storage, privacy and device performance.
+- [ ] Complete model provenance, license, checksum, storage, privacy and device-performance measurements.
 
 ## P6 — Release gates
 
