@@ -37,3 +37,6 @@ This is a whole-image motion prototype, not a full articulated sprite animator. 
 
 ## Security and privacy
 All image processing in this prototype is client-side. No analytics, remote scripts, external fonts, or upload endpoint are included. The service worker caches only the static app shell, not user-selected images.
+
+
+Android CI note: the debug APK workflow provisions Android SDK packages explicitly and publishes the APK as a GitHub Actions artifact. See the Android build guide for installation steps.
