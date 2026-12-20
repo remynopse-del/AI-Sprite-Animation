@@ -35,6 +35,8 @@ The `agent-orchestrator/` Python package now provides:
 - An optional LangGraph workflow that validates, plans and pauses at a durable human-approval interrupt.
 - Unit tests and a GitHub Actions workflow.
 
+The P2 touch-editor vertical-slice proposal is documented in `docs/rig-editor/TOUCH_EDITOR_V1.md`. The P4 export metadata/validation proposal is documented in `docs/export-contract/EXPORT_METADATA_V1.md`. These are design/contract deliverables only; neither the touch editor nor the export implementation is complete.
+
 It deliberately has **no worker dispatch or shell execution node** yet. Approval of a plan is not permission to run arbitrary code. The next stage must add isolated per-task workspaces, an OpenHands adapter, scoped GitHub App permissions and audit events.
 
 ## Execution protocol
@@ -55,19 +57,22 @@ The current `agent-orchestrator/tasks.json` includes four bounded work packages:
 - **P4 Export:** metadata and validation contract.
 - **P5 AI research:** Android-compatible pose/segmentation model evaluation.
 
-These tasks have disjoint owned paths and can be planned in parallel. Product implementation must be serialized if shared schemas become involved.
+P2 and P4 now have design/contract documents in their task-owned directories. Implementation remains a separate step. These tasks have disjoint owned paths and can be planned in parallel. Product implementation must be serialized if shared schemas become involved.
 
 ## Runtime choices
 
 ### Option 1 — GitHub Copilot custom agents
+
 The profiles in `.github/agents/` are available to Copilot when the account/repository has the required Copilot cloud-agent capability. They are not standalone processes and do not run merely because the files exist.
 
 ### Option 2 — Self-hosted OpenHands
-Run OpenHands Agent Canvas/Agent Server on a trusted computer or cloud VM. Use separate ephemeral workspaces per task. The Android phone can manage GitHub and review PRs but should not host multiple coding agents or Android builds.
 
-Before remote access, configure session API keys, a stable secret key, TLS/private networking and firewall restrictions. Never expose an unauthenticated agent server.
+Use the current Agent Canvas/Agent Server path on a trusted computer or cloud VM, with Docker-isolated workspaces per task. The current Agent Server supports HTTP/WebSocket access and session API-key protection. Bind locally for same-host clients; for remote access require API keys, a stable secret key, TLS/private networking and firewall restrictions. Never expose an unauthenticated agent server. See the official [Agent Server documentation](https://github.com/OpenHands/docs/blob/main/sdk/arch/agent-server.mdx) and [Agent Canvas overview](https://docs.openhands.dev/openhands/usage/agent-canvas/overview).
+
+The Android phone can manage GitHub and review PRs but should not host multiple coding agents or Android builds.
 
 ### Option 3 — LangGraph coordinator
+
 The current optional workflow uses LangGraph to validate, plan and pause for approval. Future stages:
 - durable database-backed checkpoints;
 - specialist subgraphs and bounded worker tools;
@@ -93,11 +98,12 @@ The current optional workflow uses LangGraph to validate, plan and pause for app
 - OpenHands execution needs a trusted host, sandbox, model provider and scoped GitHub credentials.
 - The OpenHands adapter, container provisioner and GitHub App integration are not implemented.
 - Physical Android testing still requires installing the debug APK on the actual phone.
+- Unity Editor verification still requires a real Unity installation and representative sprite assets.
 
 ## References
 
 - OpenHands Agent Server: https://github.com/OpenHands/docs/blob/main/sdk/arch/agent-server.mdx
-- OpenHands SDK architecture: https://github.com/OpenHands/docs/blob/main/sdk/arch/overview.mdx
+- OpenHands Agent Canvas: https://docs.openhands.dev/openhands/usage/agent-canvas/overview
 - LangGraph persistence: https://docs.langchain.com/oss/python/langgraph/persistence
 - LangGraph interrupts: https://docs.langchain.com/oss/python/langgraph/interrupts
 - GitHub custom agents: https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview
