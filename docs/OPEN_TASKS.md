@@ -11,10 +11,10 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P1 — Native runtime proof-of-concept
 
-- [ ] Host OpenBoneView in a native Android screen.
-- [ ] Load a bundled, permissively licensed sample .obone document.
-- [ ] Implement a narrow Capacitor bridge: load, play, pause, setInput, fire, release and events.
-- [ ] Validate all asset paths and keep projects in app-private storage.
+- [x] Implement a full-screen native OpenBoneView player proof-of-concept and SAF single-document picker (PR #5; pending build/device validation).
+- [ ] Add a bundled, permissively licensed .obone fixture with embedded artwork for deterministic smoke testing.
+- [x] Implement a narrow Capacitor bridge: open, play, pause/resume, setInput, fire, close and animation events (PR #5; pending CI).
+- [x] Validate document-relative asset paths and keep imported documents in app-private storage (PR #5; external asset-folder import still outstanding).
 - [ ] Add lifecycle, orientation, offline and memory tests.
 - [ ] Compare rigid-part rendering and pivots against reference frames.
 
