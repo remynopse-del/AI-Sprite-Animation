@@ -215,7 +215,9 @@ namespace AISpriteAnimation
             }
             catch (Exception ex)
             {
-                status = "Import failed; no replacement pose asset was saved. " + ex.Message;
+                status = importedAsset != null
+                    ? "Pose asset was saved, but a later preview step failed: " + ex.Message
+                    : "Import failed; no replacement pose asset was saved. " + ex.Message;
                 statusType = MessageType.Error;
                 Debug.LogException(ex);
             }
