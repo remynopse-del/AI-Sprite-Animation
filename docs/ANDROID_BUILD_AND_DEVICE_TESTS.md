@@ -36,7 +36,7 @@ This avoids attempting to run Unity Editor, CUDA/PyTorch, ComfyUI or large diffu
 - Use nearest-neighbour rendering for pixel art; make filtering a deliberate project setting.
 - Keep a stable canvas and skeleton origin so animation frames do not jitter.
 
-## OpenBone proof-of-concept gate
+See [OPENBONE_ANDROID_INTEGRATION.md](OPENBONE_ANDROID_INTEGRATION.md) for the verified Kotlin API, dependency coordinates, project adapter design and strict-preservation gates. The APK workflow now adds the OpenBone Android Maven dependency during CI; this is build integration only, not yet a native preview screen.\n\n## OpenBone proof-of-concept gate
 
 Pin the initial evaluation to OpenBone 0.4.21. Do not copy its source into this repository yet.
 
