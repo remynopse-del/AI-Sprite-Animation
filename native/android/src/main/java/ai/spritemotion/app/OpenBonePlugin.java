@@ -30,7 +30,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
@@ -42,6 +45,9 @@ import kotlin.jvm.functions.Function1;
 @CapacitorPlugin(name = "OpenBone")
 public class OpenBonePlugin extends Plugin {
     private static final long MAX_DOCUMENT_BYTES = 5L * 1024L * 1024L;
+    private static final long MAX_ARCHIVE_BYTES = 30L * 1024L * 1024L;
+    private static final long MAX_PROJECT_BYTES = 100L * 1024L * 1024L;
+    private static final int MAX_ARCHIVE_ENTRIES = 256;
     private static final long MAX_ASSET_BYTES = 20L * 1024L * 1024L;
     private static final long MAX_IMAGE_PIXELS = 8_000_000L;
 
@@ -205,20 +211,27 @@ public class OpenBonePlugin extends Plugin {
                 call.reject("Could not create private project storage");
                 return;
             }
-            String safeName = displayName.replaceAll("[^A-Za-z0-9._-]", "_");
-            File destination = new File(project, safeName);
+            File importedDocument;
             try (InputStream input = getContext().getContentResolver().openInputStream(uri)) {
                 if (input == null) throw new IOException("Could not open selected document");
-                byte[] bytes = readLimited(input, MAX_DOCUMENT_BYTES);
-                if (bytes.length == 0) throw new IOException("Selected document is empty");
-                try (java.io.FileOutputStream output = new java.io.FileOutputStream(destination)) {
-                    output.write(bytes);
+                if (lower.endsWith(".zip")) {
+                    importedDocument = extractProjectZip(input, project);
+                } else {
+                    String safeName = displayName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    importedDocument = new File(project, safeName);
+                    byte[] bytes = readLimited(input, MAX_DOCUMENT_BYTES);
+                    if (bytes.length == 0) throw new IOException("Selected document is empty");
+                    try (java.io.FileOutputStream output = new java.io.FileOutputStream(importedDocument)) {
+                        output.write(bytes);
+                    }
                 }
             }
+            String relativeDocument = project.getName() + "/" +
+                project.toPath().relativize(importedDocument.toPath()).toString().replace(File.separatorChar, '/');
             JSObject payload = new JSObject();
-            payload.put("relativePath", project.getName() + "/" + safeName);
-            payload.put("fileName", safeName);
-            payload.put("note", "External image, sound or font files must be embedded in the document or copied beside it in the private project folder.");
+            payload.put("relativePath", relativeDocument);
+            payload.put("fileName", importedDocument.getName());
+            payload.put("note", "Imported into private app storage. ZIP entries are path-checked and size-limited.");
             call.resolve(payload);
         } catch (Exception ex) {
             call.reject("Could not import selected OpenBone document: " + ex.getMessage(), ex);
@@ -292,6 +305,62 @@ public class OpenBonePlugin extends Plugin {
             playerView = null;
         }
         playerDialog = null;
+    }
+
+    private static File extractProjectZip(InputStream input, File projectDirectory) throws IOException {
+        byte[] archive = readLimited(input, MAX_ARCHIVE_BYTES);
+        File root = projectDirectory.getCanonicalFile();
+        File document = null;
+        long expandedBytes = 0;
+        int entries = 0;
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(archive))) {
+            ZipEntry entry;
+            byte[] buffer = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                if (++entries > MAX_ARCHIVE_ENTRIES) throw new IOException("Project ZIP has too many entries");
+                String name = entry.getName();
+                if (name == null || name.isEmpty() || name.startsWith("/") ||
+                    name.contains("\\") || name.matches("^[A-Za-z]:.*")) {
+                    throw new IOException("Project ZIP contains an unsafe entry path");
+                }
+                File target = new File(root, name).getCanonicalFile();
+                if (!isInside(root, target)) throw new IOException("Project ZIP path escapes its project folder");
+                if (entry.isDirectory()) {
+                    if (!target.mkdirs() && !target.isDirectory()) throw new IOException("Could not create project folder");
+                } else {
+                    File parent = target.getParentFile();
+                    if (parent != null && !parent.mkdirs() && !parent.isDirectory()) {
+                        throw new IOException("Could not create asset folder");
+                    }
+                    if (target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".obone") ||
+                        target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".obonb")) {
+                        if (document != null) throw new IOException("Project ZIP must contain exactly one .obone or .obonb document");
+                        document = target;
+                    }
+                    long fileBytes = 0;
+                    try (java.io.FileOutputStream output = new java.io.FileOutputStream(target)) {
+                        int count;
+                        while ((count = zip.read(buffer)) != -1) {
+                            fileBytes += count;
+                            expandedBytes += count;
+                            if (expandedBytes > MAX_PROJECT_BYTES) throw new IOException("Project ZIP expands beyond 100 MB");
+                            if (target.equals(document) && fileBytes > MAX_DOCUMENT_BYTES) {
+                                throw new IOException("OpenBone document exceeds the 5 MB limit");
+                            }
+                            if (!target.equals(document) && fileBytes > MAX_ASSET_BYTES) {
+                                throw new IOException("A project asset exceeds the 20 MB limit");
+                            }
+                            output.write(buffer, 0, count);
+                        }
+                    }
+                }
+                zip.closeEntry();
+            }
+        }
+        if (document == null || !document.isFile()) {
+            throw new IOException("Project ZIP must contain one .obone or .obonb document");
+        }
+        return document;
     }
 
     private static Bitmap decodeEmbeddedImage(String src) {
