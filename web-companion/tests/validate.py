@@ -19,6 +19,9 @@ if missing:
 gif_bridge = (root / "openbone-bridge.js").read_text(encoding="utf-8")
 if "from 'gifenc'" not in gif_bridge or "export function encodeGif" not in gif_bridge:
     raise SystemExit("GIF encoder dependency or API export is missing")
+package = json.loads((root.parent / "package.json").read_text(encoding="utf-8"))
+if "gifenc" not in package.get("devDependencies", {}) or "build:web" not in package.get("scripts", {}):
+    raise SystemExit("GIF dependency or browser bundle build script is missing")
 manifest = json.loads((root / "manifest.webmanifest").read_text(encoding="utf-8"))
 if manifest.get("display") != "standalone" or not manifest.get("start_url"):
     raise SystemExit("PWA manifest must define standalone display and start_url")
