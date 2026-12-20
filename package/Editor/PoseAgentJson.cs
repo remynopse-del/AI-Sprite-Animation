@@ -48,8 +48,9 @@ namespace AISpriteAnimation
                         Vector2 shift = Vector2.LerpUnclamped(poses[a].shift[part], poses[b].shift[part], t) * intensity;
                         p.shift[part] = new Vector2Int(Mathf.RoundToInt(shift.x), Mathf.RoundToInt(shift.y));
                     }
-                    p.root = Vector2.LerpUnclamped(poses[a].root, poses[b].root, t) * intensity;
-                    p.hop = Mathf.LerpUnclamped(poses[a].hop, poses[b].hop, t) * intensity;
+                    // Match AIPoseProvider semantics: intensity scales joint rotations only, not root travel or hop.
+                    p.root = Vector2.LerpUnclamped(poses[a].root, poses[b].root, t);
+                    p.hop = Mathf.LerpUnclamped(poses[a].hop, poses[b].hop, t);
                     output[i] = p;
                 }
                 return output;
