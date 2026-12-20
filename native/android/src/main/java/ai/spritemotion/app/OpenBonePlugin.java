@@ -61,7 +61,7 @@ public class OpenBonePlugin extends Plugin {
                 call.reject("Document is empty or exceeds the 5 MB safety limit");
                 return;
             }
-            byte[] bytes = java.nio.file.Files.readAllBytes(document.toPath());
+            byte[] bytes = readLimited(document, MAX_DOCUMENT_BYTES);
             File documentDirectory = document.getParentFile();
 
             ImageSource images = new ImageSource() {
@@ -94,7 +94,7 @@ public class OpenBonePlugin extends Plugin {
                     File asset = resolveChild(documentDirectory, src);
                     if (asset == null || !asset.isFile() || asset.length() > MAX_ASSET_BYTES) return null;
                     try {
-                        return java.nio.file.Files.readAllBytes(asset.toPath());
+                        return readLimited(asset, MAX_ASSET_BYTES);
                     } catch (IOException ex) {
                         return null;
                     }
@@ -226,6 +226,21 @@ public class OpenBonePlugin extends Plugin {
             playerView = null;
         }
         playerDialog = null;
+    }
+
+    private static byte[] readLimited(File file, long maxBytes) throws IOException {
+        try (InputStream input = new FileInputStream(file);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            long total = 0;
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                total += count;
+                if (total > maxBytes) throw new IOException("File exceeds configured size limit");
+                output.write(buffer, 0, count);
+            }
+            return output.toByteArray();
+        }
     }
 
     private static boolean isInside(File root, File candidate) throws IOException {
