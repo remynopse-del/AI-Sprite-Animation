@@ -2,15 +2,19 @@
 
 This is a dependency-free, static browser prototype for phones and desktop browsers.
 
-## Run it
-Open `index.html` in a modern browser, or publish this folder with GitHub Pages. It requires no build step, account, API key, server, or model download.
+## Publish to GitHub Pages
+1. In the repository, open **Settings → Pages**.
+2. Set the build/deployment source to **GitHub Actions**.
+3. Open **Actions → Deploy SpriteMotion PWA to GitHub Pages**.
+4. Choose **Run workflow** and select the `integration/spritemotion-ai` branch.
+5. When deployment succeeds, open the page URL shown in the workflow summary.
+
+The deployment workflow is manual so experimental changes are not published automatically.
 
 ## Install on Android
-
-1. Publish the `web-companion/` folder on an HTTPS static host (GitHub Pages is suitable).
-2. Open the published page in Chrome on Android.
-3. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
-4. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
+1. Open the published page in Chrome on Android.
+2. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
+3. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
 
 The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only.
 
@@ -32,4 +36,4 @@ This is a whole-image motion prototype, not a full articulated sprite animator. 
 5. Build a native Android wrapper only after the web workflow and API are stable.
 
 ## Security and privacy
-All image processing in this prototype is client-side. No analytics, remote scripts, external fonts, or upload endpoint are included.
+All image processing in this prototype is client-side. No analytics, remote scripts, external fonts, or upload endpoint are included. The service worker caches only the static app shell, not user-selected images.
