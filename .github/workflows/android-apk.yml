@@ -13,6 +13,8 @@ on:
       - "web-companion/**"
       - "package.json"
       - "capacitor.config.json"
+      - "native/android/**"
+      - "web-companion/openbone-bridge.js"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 permissions:
@@ -35,8 +37,9 @@ jobs:
           packages: platform-tools platforms;android-36 build-tools;36.0.0
       - name: Install JavaScript dependencies
         run: npm install
-      - name: Generate Android project and sync web assets
+      - name: Bundle native bridge and generate Android project
         run: |
+          npm run build:web
           npx cap add android
           npx cap sync android
       - name: Add OpenBone Android runtime
