@@ -1,6 +1,11 @@
 package ai.spritemotion.app;
 
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -11,6 +16,7 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.openbone.android.FontSource;
 import com.openbone.android.ImageSource;
@@ -23,6 +29,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.UUID;
 
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
@@ -163,6 +170,64 @@ public class OpenBonePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pickDocument(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+            "application/json", "application/octet-stream", "application/x-openbone"
+        });
+        startActivityForResult(call, intent, "handleDocumentPicked");
+    }
+
+    @ActivityCallback
+    private void handleDocumentPicked(PluginCall call, androidx.activity.result.ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null ||
+            result.getData().getData() == null) {
+            call.reject("No OpenBone document was selected");
+            return;
+        }
+        Uri uri = result.getData().getData();
+        String displayName = "character.obone";
+        try (Cursor cursor = getContext().getContentResolver().query(
+            uri, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (column >= 0) displayName = cursor.getString(column);
+            }
+            String lower = displayName.toLowerCase(java.util.Locale.ROOT);
+            if (!(lower.endsWith(".obone") || lower.endsWith(".obonb"))) {
+                call.reject("Select an .obone or .obonb document");
+                return;
+            }
+            File root = new File(getContext().getFilesDir(), "projects");
+            File project = new File(root, "import-" + UUID.randomUUID());
+            if (!project.mkdirs() && !project.isDirectory()) {
+                call.reject("Could not create private project storage");
+                return;
+            }
+            String safeName = displayName.replaceAll("[^A-Za-z0-9._-]", "_");
+            File destination = new File(project, safeName);
+            try (InputStream input = getContext().getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new IOException("Could not open selected document");
+                byte[] bytes = readLimited(input, MAX_DOCUMENT_BYTES);
+                if (bytes.length == 0) throw new IOException("Selected document is empty");
+                try (java.io.FileOutputStream output = new java.io.FileOutputStream(destination)) {
+                    output.write(bytes);
+                }
+            }
+            JSObject payload = new JSObject();
+            payload.put("relativePath", project.getName() + "/" + safeName);
+            payload.put("fileName", safeName);
+            payload.put("note", "External image, sound or font files must be embedded in the document or copied beside it in the private project folder.");
+            call.resolve(payload);
+        } catch (Exception ex) {
+            call.reject("Could not import selected OpenBone document: " + ex.getMessage(), ex);
+        }
+    }
+
+    @PluginMethod
     public void setInput(PluginCall call) {
         OpenBoneView current = playerView;
         String name = call.getString("name");
@@ -229,6 +294,20 @@ public class OpenBonePlugin extends Plugin {
             playerView = null;
         }
         playerDialog = null;
+    }
+
+    private static byte[] readLimited(InputStream input, long maxBytes) throws IOException {
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            long total = 0;
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                total += count;
+                if (total > maxBytes) throw new IOException("File exceeds configured size limit");
+                output.write(buffer, 0, count);
+            }
+            return output.toByteArray();
+        }
     }
 
     private static byte[] readLimited(File file, long maxBytes) throws IOException {
