@@ -16,7 +16,7 @@ The deployment workflow is manual so experimental changes are not published auto
 2. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
 3. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
 
-The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only.
+The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only. A Capacitor Android debug APK can be built by the repository's **Build SpriteMotion Android APK** GitHub Actions workflow; see `docs/ANDROID_BUILD_AND_DEVICE_TESTS.md` for phone download and installation steps.
 
 ## Current capabilities
 - Load a PNG, WebP, or JPEG locally in the browser.
@@ -33,7 +33,7 @@ This is a whole-image motion prototype, not a full articulated sprite animator. 
 2. Add browser rig authoring (manual masks, joints, pivots, baseline) before attempting automated segmentation.
 3. Add per-frame pose editing, onion-skin, frame rejection, and metadata manifest.
 4. Add optional hosted rendering only after the browser-only flow is reliable. Heavy diffusion inference belongs on a server/desktop GPU, not a low-power phone.
-5. Build a native Android wrapper only after the web workflow and API are stable.
+5. Capacitor 8 Android packaging is now configured; a GitHub Actions workflow builds a debug APK for device testing. OpenBone remains a separately gated native runtime integration.
 
 ## Security and privacy
 All image processing in this prototype is client-side. No analytics, remote scripts, external fonts, or upload endpoint are included. The service worker caches only the static app shell, not user-selected images.
