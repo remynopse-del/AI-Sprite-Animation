@@ -16,8 +16,8 @@ export function encodeGif(rgbaFrames, width, height, options = {}) {
   }
   const frameCount = rgbaFrames.length / frameBytes;
   const totalPixels = width * height * frameCount;
-  if (totalPixels > 16000000 || width > 65535 || height > 65535) {
-    throw new Error('GIF exceeds the 16-megapixel animation safety limit');
+  if (totalPixels > 4000000 || width > 65535 || height > 65535) {
+    throw new Error('GIF exceeds the 4-megapixel animation safety limit');
   }
   let opaqueCount = 0;
   for (let i = 3; i < rgbaFrames.length; i += 4) {
