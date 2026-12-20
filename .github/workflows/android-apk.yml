@@ -6,6 +6,7 @@ on:
       - "web-companion/**"
       - "package.json"
       - "capacitor.config.json"
+      - "native/android/**"
       - ".github/workflows/android-apk.yml"
   pull_request:
     paths:
@@ -55,6 +56,14 @@ jobs:
           p.write_text(source)
           print("OpenBone Android runtime dependency added")
           PY
+      - name: Install native OpenBone Capacitor bridge
+        run: |
+          PACKAGE_DIR="android/app/src/main/java/ai/spritemotion/app"
+          mkdir -p "$PACKAGE_DIR"
+          cp native/android/src/main/java/ai/spritemotion/app/*.java "$PACKAGE_DIR/"
+          test -f "$PACKAGE_DIR/MainActivity.java"
+          test -f "$PACKAGE_DIR/OpenBonePlugin.java"
+          echo "Installed OpenBone bridge sources into generated Capacitor Android project"
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace assembleDebug
