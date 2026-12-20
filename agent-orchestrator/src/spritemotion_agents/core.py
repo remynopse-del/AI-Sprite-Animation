@@ -16,7 +16,20 @@ AGENTS = {
     "export", "ai-research", "qa-preservation",
 }
 READ_ONLY_AGENTS = {"coordinator", "ai-research", "qa-preservation"}
-FORBIDDEN_ROOTS = {".git", ".github/workflows/secrets", "Jiggle-Physics-Workflow", "LAW-Dungeon"}
+FORBIDDEN_ROOTS = {
+    ".git", ".env", ".secrets", "secrets",
+    ".github/workflows/secrets", "Jiggle-Physics-Workflow",
+    "LAW-Dungeon", "-LAW-Dungeon",
+}
+WRITE_ALLOWLIST = {
+    "android-runtime": (
+        "android/", "web-companion/native/", "docs/native-runtime/",
+        "docs/OPENBONE_ANDROID_INTEGRATION.md", "docs/ANDROID_BUILD_AND_DEVICE_TESTS.md",
+    ),
+    "rig-editor": ("web-companion/rig/", "docs/rig-editor/"),
+    "animation": ("web-companion/animation/", "package/Runtime/", "docs/animation/"),
+    "export": ("web-companion/export/", "docs/export-contract/"),
+}
 
 
 class PlanError(ValueError):
@@ -65,7 +78,10 @@ def _normal_path(value: str) -> str:
     if path.is_absolute() or ".." in path.parts or not value.strip():
         raise PlanError(f"Unsafe or invalid owned path: {value!r}")
     normalized = str(path)
-    if any(normalized == root or normalized.startswith(root + "/") for root in FORBIDDEN_ROOTS):
+    if any(
+        segment in {".git", ".env", ".secrets", "secrets"}
+        for segment in path.parts
+    ) or any(normalized == root or normalized.startswith(root + "/") for root in FORBIDDEN_ROOTS):
         raise PlanError(f"Task may not own protected path: {value}")
     return normalized.rstrip("/")
 
@@ -86,7 +102,12 @@ def validate_tasks(tasks: Iterable[Task]) -> dict[str, Task]:
         if task.agent in READ_ONLY_AGENTS and task.owns_paths:
             raise PlanError(f"Read-only agent {task.agent} cannot own write paths ({task.id})")
         for path in task.owns_paths:
-            _normal_path(path)
+            normalized = _normal_path(path)
+            if not any(
+                normalized == prefix.rstrip("/") or normalized.startswith(prefix)
+                for prefix in WRITE_ALLOWLIST.get(task.agent, ())
+            ):
+                raise PlanError(f"Agent {task.agent} is not allowed to own path: {path}")
         if len(set(task.depends_on)) != len(task.depends_on):
             raise PlanError(f"Duplicate dependency in task {task.id}")
         by_id[task.id] = task
@@ -124,11 +145,9 @@ def build_plan(tasks: Iterable[Task], include_proposed: bool = True) -> Plan:
         # are placed in different waves; independent work may run concurrently.
         wave: list[str] = []
         claimed_paths: list[str] = []
-        deferred: list[str] = []
         for task_id in ready:
             paths = [_normal_path(p) for p in by_id[task_id].owns_paths]
             if any(_paths_overlap(p, used) for p in paths for used in claimed_paths):
-                deferred.append(task_id)
                 continue
             wave.append(task_id)
             claimed_paths.extend(paths)
