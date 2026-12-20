@@ -139,7 +139,8 @@ Therefore:
 - [x] Confirm the current Sprite Pose Agent schema 0.1 export format.
 - [x] Add `PoseAgentJson.Import` to convert the exported keypoints to the existing OpenPose mapper and `RigPose` data.
 - [x] Add a two-frame adapter fixture to the pure-math test harness.
-- [ ] Run the Unity-backed test harness on a machine with the documented Unity 6000.6.0f1 installation.
+- [x] Add a reproducible Windows test runner and instructions using the repository's `player_front_48.raw` fixture and an auto-generated rig.
+- [ ] Run the harness on a machine with .NET 8 and Unity 6000.6.0f1 installed; this session has no .NET compiler or Unity installation.
 - [x] Connect schema 0.1 imports to the existing AI Animation window's Import JSON action, alongside its Preview Poses and Build Animation actions.
 - [ ] Verify the importer in Unity 6000.6 with a real sprite and visually approve/reject the generated sequence.
 - [ ] Add direct browser-to-Unity transfer after a secure service boundary exists.
