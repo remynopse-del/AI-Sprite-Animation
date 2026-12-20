@@ -34,7 +34,12 @@ namespace AISpriteAnimation
             {
                 bool facingLeft = settings.facing == SpriteFacing.Left;
                 PoseAgentJson.Sequence sequence = PoseAgentJson.Import(text, rigAsset.definition, facingLeft);
-                asset.animation = sequence.animation;
+                if (!string.Equals(sequence.animation, preset.poseKind, StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(sequence.animation, preset.name, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("The JSON contains '" + sequence.animation
+                        + "' motion, but the selected preset is '" + preset.name
+                        + "'. Select the matching animation preset and import again.");
+                asset.animation = preset.name;
                 asset.fps = Mathf.Clamp(Mathf.RoundToInt(sequence.fps), 1, 60);
                 asset.SetSource(sequence.poses);
                 asset.backend = "Sprite Pose Agent JSON import (PoseAgentJson + OpenPoseMapper)";
@@ -73,10 +78,9 @@ namespace AISpriteAnimation
             asset.notes = (asset.notes ?? "") + " Imported from " + Path.GetFileName(path) + ".";
             asset.motionSource = "Imported";
             asset.isAiMotion = false;   // the origin of imported data is unknown to the package
-            string poseKind = isSpritePoseAgentJson ? asset.animation : preset.poseKind;
             asset.BuildFinal(rigAsset.definition, settings.poseCleanup,
-                ProceduralRigPoses.Instance.GetPoses(poseKind, asset.sourceFrames.Count, asset.sourceFrames.Count,
-                    isSpritePoseAgentJson ? 1f : preset.rigIntensity));   // throws PoseRejectedException: nothing has been written yet
+                ProceduralRigPoses.Instance.GetPoses(preset.poseKind, asset.sourceFrames.Count, asset.sourceFrames.Count,
+                    preset.rigIntensity));   // throws PoseRejectedException: nothing has been written yet
             return asset.SaveAs(source, settings);
         }
     }
