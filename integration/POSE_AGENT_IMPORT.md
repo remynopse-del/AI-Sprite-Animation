@@ -60,3 +60,24 @@ The importer currently targets the current Sprite Pose Agent export schema `0.1`
 7. Build frames through the existing rig renderer and export PNG/GIF/sprite sheet as supported by the host project.
 
 The current milestone provides the data adapter and test fixture. A clickable in-editor import UI, full browser-to-Unity transfer, and an Android-hosted backend remain future implementation work.
+
+
+## Unity Editor import window
+
+A Unity Editor import window is now included at `package/Editor/PoseAgentImportWindow.cs`.
+
+Open it from **Tools → AI Sprite Animation → Import Sprite Pose Agent JSON**.
+
+1. Select the original sprite asset.
+2. Assign the exported JSON as a TextAsset, or browse to the downloaded `.json` file.
+3. Confirm loop and facing settings. The animation name and FPS are read from the export unless an animation-name override is supplied.
+4. If no rig exists, choose **Create Starting Rig**, then open **Sprite Rig Editor** and refine the joints and part masks. Do not skip this review for a detailed character.
+5. Choose **Import, Validate and Save Pose Asset**.
+6. The importer stores motion-only data in an `AIPoseAsset`, runs the package's `PoseCleanup` validation/constraint pipeline, and saves only if the sequence is accepted. Existing pose assets are replaced only after a confirmation prompt.
+7. The optional preview opens the existing Sprite Rig Editor's AI pose preview. Use the package's existing Build Animation workflow after approving the motion.
+
+The importer never reads generated character frames from Sprite Pose Agent and never writes to the source sprite. It imports the JSON pose keypoints only.
+
+### What has and has not been tested
+
+The importer and adapter source are committed, and the pure-math harness contains a schema 0.1 fixture. This environment did not run Unity or the Unity-backed .NET harness. Therefore the Editor window is implementation-complete as a first-pass UI, but it is not yet verified against a live Unity project or a real sprite. The preview/build button path should be exercised manually in Unity 6000.6 before this PR is marked ready.
