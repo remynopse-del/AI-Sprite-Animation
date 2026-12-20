@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 html = (root / "index.html").read_text(encoding="utf-8")
 required = [
     'id="file"', 'id="preview"', 'id="motion"', 'id="frames"',
-    'id="fps"', 'id="strength"', 'id="play"', 'id="export"',
+    'id="fps"', 'id="strength"', 'id="play"', 'id="export"', 'id="openbone"', 'openbone-bridge.bundle.js', 'pickDocument', 'openDocument',
     "URL.createObjectURL", "imageSmoothingEnabled=false",
     "toBlob", "spritemotion-", 'rel="manifest"',
     'navigator.serviceWorker.register("./sw.js")'
