@@ -1,0 +1,42 @@
+name: Agent PR quality gates
+
+on:
+  pull_request:
+    branches: [main, integration/spritemotion-ai]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-and-contract-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate browser companion
+        run: python web-companion/tests/validate.py
+      - name: Validate repository agent contracts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          required = [
+              Path("AGENTS.md"),
+              Path("docs/OPEN_TASKS.md"),
+              Path("docs/AGENT_TEAM.md"),
+              Path(".github/copilot-instructions.md"),
+          ]
+          missing = [str(path) for path in required if not path.is_file()]
+          assert not missing, f"Missing project instructions: {missing}"
+          profiles = list(Path(".github/agents").glob("*.agent.md"))
+          assert len(profiles) >= 6, f"Expected specialist agent profiles, found {len(profiles)}"
+          for profile in profiles:
+              text = profile.read_text()
+              assert text.startswith("---\n") and "name:" in text and "description:" in text
+          docs = Path("AGENTS.md").read_text()
+          assert "Strict Preservation" in docs
+          print(f"PASS: {len(profiles)} agent profiles and project contracts")
+          PY
