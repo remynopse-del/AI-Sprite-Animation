@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
+import android.util.Base64;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -42,7 +43,7 @@ import kotlin.jvm.functions.Function1;
 public class OpenBonePlugin extends Plugin {
     private static final long MAX_DOCUMENT_BYTES = 5L * 1024L * 1024L;
     private static final long MAX_ASSET_BYTES = 20L * 1024L * 1024L;
-    private static final long MAX_IMAGE_PIXELS = 40_000_000L;
+    private static final long MAX_IMAGE_PIXELS = 8_000_000L;
 
     private Dialog playerDialog;
     private OpenBoneView playerView;
@@ -76,7 +77,7 @@ public class OpenBonePlugin extends Plugin {
 
             ImageSource images = new ImageSource() {
                 @Override public Bitmap load(String src) {
-                    Bitmap embedded = ImageSource.Companion.decodeDataUrl(src);
+                    Bitmap embedded = decodeEmbeddedImage(src);
                     if (embedded != null) {
                         if ((long) embedded.getWidth() * embedded.getHeight() > MAX_IMAGE_PIXELS) {
                             embedded.recycle();
@@ -294,6 +295,26 @@ public class OpenBonePlugin extends Plugin {
             playerView = null;
         }
         playerDialog = null;
+    }
+
+    private static Bitmap decodeEmbeddedImage(String src) {
+        if (src == null || !src.startsWith("data:") || src.length() > 7_000_000) return null;
+        int comma = src.indexOf(',');
+        if (comma < 0 || !src.substring(0, comma).endsWith(";base64")) return null;
+        try {
+            byte[] bytes = Base64.decode(src.substring(comma + 1), Base64.DEFAULT);
+            if (bytes.length == 0 || bytes.length > MAX_ASSET_BYTES) return null;
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
+                (long) bounds.outWidth * bounds.outHeight > MAX_IMAGE_PIXELS) return null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     private static byte[] readLimited(InputStream input, long maxBytes) throws IOException {
