@@ -1,6 +1,6 @@
 # SpriteMotion AI — Android browser companion (prototype)
 
-This is a dependency-free, static browser prototype for phones and desktop browsers.
+This is a static browser prototype for phones and desktop browsers. The Capacitor bridge is bundled at build time; the browser runtime remains local-first and does not require a backend.
 
 ## Publish to GitHub Pages
 1. In the repository, open **Settings → Pages**.
@@ -16,17 +16,21 @@ The deployment workflow is manual so experimental changes are not published auto
 2. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
 3. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
 
-The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only. A Capacitor Android debug APK can be built by the repository's **Build SpriteMotion Android APK** GitHub Actions workflow; see `docs/ANDROID_BUILD_AND_DEVICE_TESTS.md` for phone download and installation steps.
+The native Android OpenBone bridge accepts documents already stored under the app-private `files/projects/` directory. The picker copies a selected `.obone`/`.obonb` document or extracts a ZIP project there. A ZIP must contain exactly one `.obone`/`.obonb` document plus any relative texture, sound and font files. Extraction rejects path traversal and enforces archive, entry, per-file and total-size limits. The bridge validates paths, limits file sizes, disables audio by default and exposes only playback/input/trigger controls. The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only. A Capacitor Android debug APK can be built by the repository's **Build SpriteMotion Android APK** GitHub Actions workflow; see `docs/ANDROID_BUILD_AND_DEVICE_TESTS.md` for phone download and installation steps.
 
 ## Current capabilities
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
 - Export a transparent horizontal PNG sprite sheet.
+- Export animated GIFs with frame timing, loop intent, transparency and a metadata sidecar.
+- Manually author polygon part masks and a source-coordinate pivot using touch or mouse.
+- Undo recent rig edits and export a versioned Strict Preservation rig-project JSON sidecar with source SHA-256.
+- In the Android app, select an `.obone`/`.obonb` file or ZIP project and open it in the native OpenBone player.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
-This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
+GIF exports use a shared palette capped at 255 opaque colours plus a transparent index, so colour quantization can alter source colours; PNG is the lossless-colour option. GIF export is limited to 4 million total frame pixels to protect Android memory. The mask editor stores polygon/pivot metadata only; it does not yet cut parts into independent layers, define joint hierarchies or render articulated limb animation. GIF exports use a global palette capped at 255 opaque colours plus transparency, so colour quantization can alter colours; PNG is the lossless-colour option. GIF export is limited to 4 million total frame pixels for Android memory. This is a whole-image motion prototype, not a full articulated sprite animator. It cannot separate limbs, reveal hidden pixels, create a true back view, or guarantee a seamless loop for arbitrary source images. Whole-image translation is deliberately conservative. Use the Unity package's rig editor for independent limbs, joints, foot planting, and source-pixel-preserving articulated motion.
 
 ## Next integration milestones
 1. Add a shared rig/pose JSON schema and validate exports against the Unity importer.

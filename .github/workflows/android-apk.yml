@@ -6,12 +6,15 @@ on:
       - "web-companion/**"
       - "package.json"
       - "capacitor.config.json"
+      - "native/android/**"
       - ".github/workflows/android-apk.yml"
   pull_request:
     paths:
       - "web-companion/**"
       - "package.json"
       - "capacitor.config.json"
+      - "native/android/**"
+      - "web-companion/openbone-bridge.js"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 permissions:
@@ -34,8 +37,9 @@ jobs:
           packages: platform-tools platforms;android-36 build-tools;36.0.0
       - name: Install JavaScript dependencies
         run: npm install
-      - name: Generate Android project and sync web assets
+      - name: Bundle native bridge and generate Android project
         run: |
+          npm run build:web
           npx cap add android
           npx cap sync android
       - name: Add OpenBone Android runtime
@@ -55,9 +59,44 @@ jobs:
           p.write_text(source)
           print("OpenBone Android runtime dependency added")
           PY
+      - name: Install native OpenBone Capacitor bridge
+        run: |
+          PACKAGE_DIR="android/app/src/main/java/ai/spritemotion/app"
+          mkdir -p "$PACKAGE_DIR"
+          cp native/android/src/main/java/ai/spritemotion/app/*.java "$PACKAGE_DIR/"
+          test -f "$PACKAGE_DIR/MainActivity.java"
+          test -f "$PACKAGE_DIR/OpenBonePlugin.java"
+          echo "Installed OpenBone bridge sources into generated Capacitor Android project"
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Smoke-test APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n ai.spritemotion.app/.MainActivity
+            for attempt in $(seq 1 15); do
+              if adb shell pidof ai.spritemotion.app >/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            adb shell pidof ai.spritemotion.app
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

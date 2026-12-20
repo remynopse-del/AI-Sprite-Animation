@@ -11,19 +11,19 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 
 ## P1 — Native runtime proof-of-concept
 
-- [ ] Host OpenBoneView in a native Android screen.
-- [ ] Load a bundled, permissively licensed sample .obone document.
-- [ ] Implement a narrow Capacitor bridge: load, play, pause, setInput, fire, release and events.
-- [ ] Validate all asset paths and keep projects in app-private storage.
+- [x] Implement a full-screen native OpenBoneView player proof-of-concept and SAF document/ZIP project picker (PR #5; pending build/device validation).
+- [ ] Add a bundled, permissively licensed .obone fixture with embedded artwork for deterministic smoke testing.
+- [x] Implement a narrow Capacitor bridge: open, play, pause/resume, setInput, fire, close and animation events (PR #5; pending CI).
+- [x] Validate document-relative asset paths and keep imported projects in app-private storage; ZIP extraction rejects traversal and enforces archive/entry/file/total-size limits (PR #5; pending tests).
 - [ ] Add lifecycle, orientation, offline and memory tests.
 - [ ] Compare rigid-part rendering and pivots against reference frames.
 
 ## P2 — Manual rig editor
 
 - [ ] Add touch canvas pan/zoom and selection.
-- [ ] Add brush/eraser and polygon mask authoring for body parts.
-- [ ] Add joint and pivot handles with undo/redo.
-- [ ] Save/reopen a versioned project and preserve original source hash.
+- [x] Add touch polygon mask authoring and pivot placement with undo for recent edits (PR #7; pending CI/device validation).
+- [ ] Add brush/eraser mask refinement and joint/parent hierarchy editing.
+- [x] Export versioned rig-project JSON with source hash, dimensions, polygon masks and pivot (PR #7; persistence/reopen still outstanding).
 - [ ] Keep Strict Preservation rigid-part-only by default.
 
 ## P3 — Animation authoring
@@ -36,9 +36,9 @@ Updated 20 December 2026. This file is the source-of-truth task list while GitHu
 ## P4 — Export
 
 - [ ] Export transparent PNG frame sequences.
-- [ ] Export horizontal/vertical sprite sheets.
-- [ ] Export animated GIF with timing and loop controls.
-- [ ] Export versioned metadata JSON including frame dimensions, pivot, FPS and source hash.
+- [x] Export horizontal PNG sprite sheets with source-hashed metadata sidecar (PR #7; pending CI/device validation).
+- [x] Add animated GIF export with timing, loop intent, transparency and metadata sidecar (PR #7; pending CI/device validation; GIF palette is lossy).
+- [ ] Add vertical sprite-sheet layout and verify PNG/GIF timing and alpha in independent applications.
 - [ ] Test alpha, timing, large images and memory limits.
 
 ## P5 — Optional AI assistance
