@@ -59,7 +59,7 @@ OpenBone supports weighted meshes and free-form deformation, but these can inter
 
 - Android packaging via Capacitor 8 is configured.
 - The APK workflow now adds the OpenBone Android Maven dependency to the generated app Gradle file before building.
-- A first native bridge proof-of-concept now lives under `native/android/`: Capacitor registers an OpenBone plugin, a system document picker copies one `.obone`/`.obonb` file into app-private storage, and the native player opens it in a full-screen dialog.\n- The bridge only supports self-contained documents with embedded image/sound/font data; external asset-folder import is not yet implemented. It exposes bounded playback/input/trigger controls and relays animation events.\n- The Android APK workflow copies and compiles these native sources. This is a draft implementation pending CI, emulator, and physical-device validation.
+- A first native bridge proof-of-concept now lives under `native/android/`: Capacitor registers an OpenBone plugin, a system document picker copies one `.obone`/`.obonb` file into app-private storage, and the native player opens it in a full-screen dialog.\n- The picker also accepts a ZIP project containing exactly one `.obone`/`.obonb` document and its relative assets. Extraction rejects path traversal and caps compressed size, entry count, per-file size and total expanded size. It exposes bounded playback/input/trigger controls and relays animation events.\n- The Android APK workflow copies and compiles these native sources. This is a draft implementation pending CI, emulator, and physical-device validation.
 - The OpenBone runtime dependency build is awaiting a successful GitHub Actions run.
 - Physical device testing and the mobile authoring UI remain outstanding.
 
