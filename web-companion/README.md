@@ -16,13 +16,13 @@ The deployment workflow is manual so experimental changes are not published auto
 2. Use Chrome menu → **Install app** or **Add to Home screen** when offered.
 3. Open SpriteMotion from the home screen. The static app shell can load offline after its first successful visit; image files remain local and are not stored by the service worker.
 
-The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only. A Capacitor Android debug APK can be built by the repository's **Build SpriteMotion Android APK** GitHub Actions workflow; see `docs/ANDROID_BUILD_AND_DEVICE_TESTS.md` for phone download and installation steps.
+The native Android OpenBone bridge accepts documents already stored under the app-private `files/projects/` directory. The picker copies a selected `.obone`/`.obonb` document there; external textures, sounds and fonts must be embedded in the document or separately provisioned beside it. The bridge validates paths, limits file sizes, disables audio by default and exposes only playback/input/trigger controls. The PWA does not install Unity Editor or add limb rigging. It is the lightweight preview/export shell only. A Capacitor Android debug APK can be built by the repository's **Build SpriteMotion Android APK** GitHub Actions workflow; see `docs/ANDROID_BUILD_AND_DEVICE_TESTS.md` for phone download and installation steps.
 
 ## Current capabilities
 - Load a PNG, WebP, or JPEG locally in the browser.
 - Preview simple idle, walk, run, jump, and attack motion presets.
 - Adjust frame count (4–24), preview speed, and motion strength.
-- Export a transparent horizontal PNG sprite sheet.
+- Export a transparent horizontal PNG sprite sheet.\n- In the Android app, select a self-contained `.obone` or `.obonb` file and open it in the native OpenBone player.
 - Uses nearest-neighbour rendering for the sprite source; never uploads or overwrites the original image.
 
 ## Important limits
