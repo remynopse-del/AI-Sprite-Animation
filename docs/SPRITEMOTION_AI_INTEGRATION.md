@@ -145,7 +145,8 @@ Therefore:
 - [ ] Add direct browser-to-Unity transfer after a secure service boundary exists.
 
 ### M3 — Optional smoothing and expanded rigs
-- [ ] Add a reviewed manual export/import bridge for Bitmapflow. Its upstream project is a standalone Godot GUI application with Windows/Linux releases, not a documented headless worker or Android library; do not make it a runtime dependency.
+- [x] Document a safe manual Bitmapflow post-process workflow. Its upstream project is a standalone Godot GUI application with Windows/Linux releases, not a documented headless worker or Android library; do not make it a runtime dependency. See [`integration/BITMAPFLOW_MANUAL_WORKFLOW.md`](../blob/integration/spritemotion-ai/integration/BITMAPFLOW_MANUAL_WORKFLOW.md).
+- [ ] Implement an automated frame export/import bridge only if a stable CLI or separately supported optical-flow backend is selected.
 - [ ] Export approved keyframes as original-resolution PNGs, let the user process them externally, then re-import the candidate sequence for palette/alpha/silhouette QA before approval.
 - [ ] Add reusable profiles for non-humanoid characters and custom limb counts.
 - [ ] Keep sprite-stack as an optional browser renderer for characters authored as PNG slices; it is not a converter for arbitrary flattened sprites.
